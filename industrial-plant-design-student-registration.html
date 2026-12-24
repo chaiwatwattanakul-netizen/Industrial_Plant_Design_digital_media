@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ลงทะเบียนนักศึกษา | Industrial Plant Design</title>
+  <style>
+    :root { --ink:#17324a; --ink-muted:#647a89; --teal:#007b82; --teal-deep:#075d68; --bg:#f3f8f9; --card:#fff; --line:#dce6e9; --ok:#087b5d; --error:#aa3440; --radius:18px; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; background:var(--bg); }
+    header { background:linear-gradient(115deg,#087f84,#16476b); color:white; padding:22px 20px; }
+    .top { max-width:1040px; margin:auto; display:flex; align-items:center; gap:13px; }
+    .logo { display:grid; place-items:center; width:50px; height:50px; font-size:27px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3); border-radius:13px; }
+    header h1 { font-size:21px; line-height:1.2; letter-spacing:.3px; margin:0; }
+    header p { margin:3px 0 0; font-size:13px; opacity:.85; }
+    main { max-width:1040px; margin:37px auto 55px; padding:0 20px; }
+    .eyebrow { color:var(--teal); font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; }
+    h2 { font-size:clamp(24px,3.5vw,33px); margin:8px 0 8px; }
+    .lede { color:var(--ink-muted); max-width:760px; margin:0 0 22px; }
+    .grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(270px,.9fr); gap:22px; align-items:start; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 10px 28px rgba(13,69,89,.045); padding:28px; }
+    .panel h3 { margin:0 0 8px; font-size:21px; }
+    .muted { color:var(--ink-muted); }
+    .small { font-size:13px; }
+    .status { display:inline-flex; align-items:center; gap:7px; border-radius:99px; padding:4px 12px; background:#e9f1f3; color:#506b7a; font-size:13px; font-weight:700; }
+    .status.ok { background:#e0f3eb; color:var(--ok); }
+    .steps { margin:5px 0 0; padding-left:25px; }
+    .steps li { margin:0 0 11px; }
+    button { border:0; border-radius:11px; font:inherit; padding:12px 17px; cursor:pointer; font-weight:700; }
+    button:focus-visible, input:focus-visible { outline:3px solid #91d6de; outline-offset:2px; }
+    button:disabled { opacity:.65; cursor:wait; }
+    .primary { color:white; background:var(--teal); }
+    .primary:hover:not(:disabled) { background:var(--teal-deep); }
+    .secondary { background:#eaf1f3; color:var(--ink); }
+    .google { display:inline-flex; gap:11px; align-items:center; }
+    .g { display:inline-grid; place-items:center; border-radius:5px; background:white; width:24px; height:24px; color:#4285f4; font-size:18px; font-weight:800; font-family:Arial,sans-serif; }
+    .callout { border:1px solid #d5e7ed; border-radius:12px; padding:12px 15px; background:#f2f8fa; margin:20px 0 0; }
+    .message { display:none; margin:15px 0; border-radius:11px; padding:13px 15px; border:1px solid var(--line); white-space:pre-wrap; }
+    .message.show { display:block; }
+    .message.error { color:var(--error); background:#fff2f2; border-color:#f0cacf; }
+    .message.success { color:var(--ok); background:#effaf5; border-color:#c8e9d9; }
+    .message.info { color:#205d79; background:#edf7fc; border-color:#c6e2ef; }
+    .field { margin:0 0 16px; }
+    label { font-weight:700; display:block; font-size:14px; margin:0 0 5px; }
+    input[type=text],input[type=email] { width:100%; height:46px; border:1px solid #c9d8de; border-radius:10px; padding:10px 12px; font:inherit; color:var(--ink); background:white; }
+    input[readonly] { background:#f1f6f7; color:#617b86; }
+    .double { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+    .check { display:flex; align-items:flex-start; gap:9px; font-size:13px; margin:10px 0 18px; }
+    .check input { margin:5px 0 0; }
+    .check label { font-weight:400; font-size:13px; margin:0; }
+    .keyvalue { display:grid; grid-template-columns:115px minmax(0,1fr); gap:10px; margin:15px 0; }
+    .keyvalue dt { color:var(--ink-muted); }
+    .keyvalue dd { margin:0; font-weight:600; overflow-wrap:anywhere; }
+    .hint { font-size:12px; color:var(--ink-muted); }
+    [hidden] { display:none !important; }
+    footer { max-width:1040px; margin:0 auto 30px; padding:0 20px; color:var(--ink-muted); font-size:12px; }
+    @media (max-width:800px) { .grid{grid-template-columns:1fr;} .panel{padding:22px;} .double{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <header><div class="top"><div class="logo" aria-hidden="true">🏭</div><div><h1>INDUSTRIAL PLANT DESIGN</h1><p>ระบบลงทะเบียนก่อนสอบกลางภาค · สาขาวิศวกรรมการผลิต</p></div></div></header>
+  <main>
+    <div class="eyebrow">RMUTI · STUDENT REGISTRATION</div>
+    <h2>ลงทะเบียนนักศึกษาก่อนเข้าสอบ</h2>
+    <p class="lede">สำหรับการสอบกลางภาควิชา Industrial Plant Design · 80 ข้อ · 90 นาที<br>เข้าสู่ระบบด้วย Google และยืนยันข้อมูลนักศึกษาให้ครบถ้วนก่อนเปิดสอบจริง</p>
+    <div class="grid">
+      <section class="panel" aria-label="ลงทะเบียนนักศึกษา">
+        <div id="badge" class="status">● กำลังตรวจสอบการเชื่อมต่อ</div>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+        <div id="login-view" hidden>
+          <h3 style="margin-top:18px">ขั้นตอนที่ 1 · เข้าสู่ระบบ</h3>
+          <p class="muted">ใช้บัญชี Google ของตนเองเพื่อยืนยันตัวตนผ่าน Firebase Authentication</p>
+          <button id="login-btn" class="primary google" type="button"><span class="g">G</span> เข้าสู่ระบบด้วย Google</button>
+          <p class="hint">โปรดใช้บัญชีที่ต้องการผูกกับการสอบตลอดภาคเรียน</p>
+        </div>
+        <div id="form-view" hidden>
+          <h3 style="margin-top:18px">ขั้นตอนที่ 2 · ตรวจสอบข้อมูลนักศึกษา</h3>
+          <p class="small muted" id="account-text"></p>
+          <form id="registration-form" novalidate>
+            <div class="double">
+              <div class="field"><label for="firstName">ชื่อ (ไม่ต้องใส่คำนำหน้า)</label><input id="firstName" type="text" maxlength="60" autocomplete="given-name" required></div>
+              <div class="field"><label for="lastName">นามสกุล</label><input id="lastName" type="text" maxlength="60" autocomplete="family-name" required></div>
+            </div>
+            <div class="field"><label for="studentId">รหัสนักศึกษา</label><input id="studentId" type="text" inputmode="numeric" maxlength="20" placeholder="กรอกรหัสนักศึกษาเป็นตัวเลข" autocomplete="off" required><div class="hint">ใช้ตัวเลข 6–20 หลัก ไม่มีช่องว่างหรือขีดกลาง</div></div>
+            <div class="field"><label for="department">สาขาวิชา</label><input id="department" type="text" value="วิศวกรรมการผลิต" readonly></div>
+            <div class="field"><label for="email">อีเมล Google ที่ยืนยันตัวตน</label><input id="email" type="email" readonly></div>
+            <div class="check"><input id="consent" type="checkbox" required><label for="consent">ข้าพเจ้ายืนยันว่าข้อมูลข้างต้นเป็นข้อมูลจริง และรับทราบว่าระบบจะใช้ข้อมูลเพื่อระบุตัวตนและดำเนินการสอบกลางภาค</label></div>
+            <button id="save-btn" class="primary" type="submit">บันทึกการลงทะเบียน</button>
+            <button id="logout-btn" class="secondary" type="button">ออกจากระบบ</button>
+          </form>
+          <div class="callout small"><strong>ข้อมูลสำคัญ:</strong> หากยังไม่ได้เปิดสิทธิ์ <code>create</code> ใน Firestore Rules ระบบจะแจ้งว่าไม่มีสิทธิ์บันทึก โดยไม่สูญเสียความปลอดภัยของฐานข้อมูล</div>
+        </div>
+        <div id="registered-view" hidden>
+          <h3 style="margin-top:18px">ลงทะเบียนแล้ว</h3>
+          <p class="muted">พบข้อมูลที่ผูกกับบัญชี Google นี้ใน Firestore</p>
+          <dl id="student-info" class="keyvalue"></dl>
+          <div class="callout small">ระบบข้อสอบ 80 ข้อ / 90 นาที ยังไม่ได้เปิดใช้งาน หน้านี้เป็นระบบลงทะเบียนเท่านั้น</div>
+          <button id="registered-logout-btn" class="secondary" type="button" style="margin-top:16px">ออกจากระบบ</button>
+        </div>
+        <div id="teacher-view" hidden>
+          <h3 style="margin-top:18px">ตรวจพบบัญชีผู้สอน</h3>
+          <p class="muted">บัญชีนี้มีรายการใน Collection <code>teachers</code> จึงไม่จำเป็นต้องลงทะเบียนเป็นนักศึกษา</p>
+          <button id="teacher-logout-btn" class="secondary" type="button">ออกจากระบบ</button>
+        </div>
+      </section>
+      <aside class="panel">
+        <div class="eyebrow">HOW IT WORKS</div>
+        <h3>ลำดับการใช้งาน</h3>
+        <ol class="steps">
+          <li>เข้าสู่ระบบด้วย Google</li>
+          <li>กรอกชื่อ นามสกุล และรหัสนักศึกษา</li>
+          <li>ยืนยันข้อมูลและบันทึกใน Firestore</li>
+          <li>หลังผู้สอนเปิดระบบสอบ จึงเริ่มทำข้อสอบได้</li>
+        </ol>
+        <div class="callout small"><strong>สถานะโครงการ:</strong> หน้า HTML นี้เป็นรุ่นทดสอบการลงทะเบียน ยังไม่ใช่ระบบสอบจริง และไม่จัดเก็บเฉลยข้อสอบหรือคะแนนไว้ในหน้าเว็บ</div>
+      </aside>
+    </div>
+  </main>
+  <footer>Industrial Plant Design · Firebase Authentication / Cloud Firestore · รุ่นทดลอง 0.1</footer>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+    // ตรวจสอบค่าด้านล่างกับ Firebase Console > Project settings > Your apps > Config ก่อนเผยแพร่
+    const firebaseConfig = {
+      apiKey: 'AIzaSyDlzVk16tNtAQBLJ2chhWjQAE6aYdRp5B8',
+      authDomain: 'midterm-ipd.firebaseapp.com',
+      projectId: 'midterm-ipd',
+      storageBucket: 'midterm-ipd.firebasestorage.app',
+      messagingSenderId: '92001237900',
+      appId: '1:92001237900:web:15774453f5d9c43ff9b4a9'
+    };
+
+    const $ = id => document.getElementById(id);
+    const message = $('message');
+    const views = ['login-view','form-view','registered-view','teacher-view'];
+    let auth, db, currentUser;
+    const show = id => views.forEach(view => { $(view).hidden = view !== id; });
+    const status = (label, ok=false) => { $('badge').textContent = '● ' + label; $('badge').classList.toggle('ok', ok); };
+    const alertBox = (text='', kind='info') => {
+      message.textContent = text;
+      message.className = 'message' + (text ? ' show ' + kind : '');
+    };
+    const value = id => $(id).value.trim().replace(/\s+/g,' ');
+    const addRow = (parent, label, value) => {
+      const dt=document.createElement('dt'); dt.textContent=label;
+      const dd=document.createElement('dd'); dd.textContent=value ?? '-';
+      parent.append(dt, dd);
+    };
+    const authError = e => {
+      const code = e?.code || '';
+      if(code === 'permission-denied') return 'Firestore ยังไม่อนุญาตให้บันทึก/อ่านข้อมูลนี้ โปรดให้ผู้สอนตรวจสอบ Security Rules ก่อน (กฎปัจจุบันยังปิดการสร้างข้อมูลนักศึกษาอยู่)';
+      if(code === 'auth/unauthorized-domain') return 'โดเมน GitHub Pages ยังไม่ได้เพิ่มใน Firebase Authentication → Settings → Authorized domains';
+      if(code === 'auth/popup-closed-by-user') return 'ปิดหน้าต่างเข้าสู่ระบบก่อนดำเนินการสำเร็จ สามารถลองอีกครั้งได้';
+      if(code === 'auth/popup-blocked') return 'เบราว์เซอร์บล็อกหน้าต่างเข้าสู่ระบบ โปรดอนุญาต Pop-up สำหรับเว็บไซต์นี้';
+      return `ไม่สามารถดำเนินการได้ (${code || 'unknown-error'}) กรุณาตรวจสอบ Firebase Console และการเชื่อมต่ออินเทอร์เน็ต`;
+    };
+
+    async function loadUser(user) {
+      currentUser=user;
+      alertBox();
+      if(!user) { status('พร้อมเข้าสู่ระบบ'); show('login-view'); return; }
+      status('เข้าสู่ระบบ Google แล้ว',true);
+      try {
+        const teacherSnap = await getDoc(doc(db, 'teachers', user.uid));
+        if(currentUser?.uid !== user.uid) return;
+        if(teacherSnap.exists() && teacherSnap.data().role === 'teacher') {
+          status('บัญชีผู้สอน',true); show('teacher-view'); return;
+        }
+        const studentSnap = await getDoc(doc(db, 'students', user.uid));
+        if(currentUser?.uid !== user.uid) return;
+        if(studentSnap.exists()) {
+          const s=studentSnap.data();
+          const info=$('student-info'); info.replaceChildren();
+          addRow(info,'ชื่อ',s.firstName);
+          addRow(info,'นามสกุล',s.lastName);
+          addRow(info,'รหัสนักศึกษา',s.studentId);
+          addRow(info,'สาขาวิชา',s.department);
+          addRow(info,'อีเมล',s.email || user.email);
+          status('ลงทะเบียนแล้ว',true); show('registered-view'); return;
+        }
+        const parts = (user.displayName || '').trim().split(/\s+/);
+        if(parts.length >= 2) { $('firstName').value=parts[0]; $('lastName').value=parts.slice(1).join(' '); }
+        $('email').value=user.email || '';
+        $('account-text').textContent='เข้าสู่ระบบด้วย: '+(user.email || user.uid);
+        show('form-view');
+      } catch(e) {
+        // เมื่อ Rules ยังปิดการอ่าน /students/{uid} ให้ฟอร์มยังแสดงได้ แต่บันทึกจะต้องผ่าน Rules ก่อน
+        $('email').value=user.email || '';
+        $('account-text').textContent='เข้าสู่ระบบด้วย: '+(user.email || user.uid);
+        show('form-view');
+        alertBox('เข้าสู่ระบบ Google สำเร็จ แต่ตรวจสอบข้อมูลเดิมใน Firestore ไม่ได้: '+authError(e),'error');
+      }
+    }
+
+    try {
+      const app=initializeApp(firebaseConfig);
+      auth=getAuth(app); db=getFirestore(app);
+      onAuthStateChanged(auth, loadUser, e => { status('ตรวจสอบบัญชีไม่สำเร็จ'); alertBox(authError(e),'error'); });
+      $('login-btn').addEventListener('click', async () => {
+        $('login-btn').disabled=true; alertBox();
+        try { await setPersistence(auth,browserSessionPersistence); await signInWithPopup(auth,new GoogleAuthProvider()); }
+        catch(e) { alertBox(authError(e),'error'); }
+        finally { $('login-btn').disabled=false; }
+      });
+      const logout=async () => { try { await signOut(auth); } catch(e) { alertBox(authError(e),'error'); } };
+      ['logout-btn','registered-logout-btn','teacher-logout-btn'].forEach(id => $(id).addEventListener('click',logout));
+      $('registration-form').addEventListener('submit', async e => {
+        e.preventDefault(); alertBox();
+        const u=currentUser;
+        if(!u) { alertBox('กรุณาเข้าสู่ระบบด้วย Google ก่อน','error'); return; }
+        if(!u.emailVerified) { alertBox('บัญชี Google ยังไม่มีสถานะยืนยันอีเมล กรุณาตรวจสอบบัญชีก่อน','error'); return; }
+        const firstName=value('firstName'), lastName=value('lastName'), studentId=value('studentId');
+        if(firstName.length<2 || lastName.length<2 || firstName.length>60 || lastName.length>60) { alertBox('กรุณากรอกชื่อและนามสกุลให้ครบ (2–60 ตัวอักษร)','error'); return; }
+        if(!/^\d{6,20}$/.test(studentId)) { alertBox('กรุณากรอกรหัสนักศึกษาเป็นตัวเลข 6–20 หลัก','error'); return; }
+        if(!$('consent').checked) { alertBox('กรุณายืนยันข้อมูลก่อนบันทึก','error'); return; }
+        const save=$('save-btn'); save.disabled=true; save.textContent='กำลังบันทึก...';
+        try {
+          // ชื่อ Document = Firebase UID: ไม่ใช้ Auto-ID และไม่ใช้รหัสนักศึกษาเป็น Document ID
+          await setDoc(doc(db,'students',u.uid),{
+            uid:u.uid, firstName, lastName, studentId,
+            department:'วิศวกรรมการผลิต', email:u.email, createdAt:serverTimestamp()
+          });
+          alertBox('บันทึกข้อมูลลง Firestore สำเร็จ','success');
+          await loadUser(u);
+        } catch(err) { alertBox(authError(err),'error'); }
+        finally { save.disabled=false; save.textContent='บันทึกการลงทะเบียน'; }
+      });
+    } catch (e) {
+      status('การตั้งค่า Firebase ไม่ถูกต้อง'); show('login-view');
+      alertBox('เริ่มต้น Firebase ไม่สำเร็จ โปรดตรวจสอบค่า firebaseConfig ในไฟล์ HTML ให้ตรงกับ Firebase Console','error');
+      $('login-btn').disabled=true;
+    }
+  </script>
+</body>
+</html>
