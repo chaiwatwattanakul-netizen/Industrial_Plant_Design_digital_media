@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="หน้ากรอกข้อมูลผู้เข้าสอบกลางภาควิชา Industrial Plant Design (รุ่นทดสอบขั้นตอนที่ 1)" />
+  <title>ข้อมูลผู้เข้าสอบ | Industrial Plant Design</title>
+  <style>
+    :root { --ink:#17324a; --muted:#617786; --teal:#087f84; --teal-dark:#065d66; --sea:#edf7f7; --line:#dae5e9; --paper:#fff; --bg:#f3f8f9; --highlight:#dbf4ef; --warm:#fff9ea; --shadow:0 15px 38px rgba(27,70,87,.075); }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+    button:focus-visible,input:focus-visible { outline:3px solid #69cad0; outline-offset:2px; }
+    button:disabled { opacity:.48; cursor:not-allowed; }
+    [hidden] { display:none !important; }
+    header { background:linear-gradient(112deg,#088084 0%,#0f6c7d 52%,#17486c 100%); color:#fff; }
+    .top { max-width:1090px; margin:0 auto; padding:21px 22px; display:flex; align-items:center; gap:15px; }
+    .mark { width:52px; height:52px; display:grid; place-items:center; background:#ffffff23; border:1px solid #ffffff52; border-radius:15px; font-size:28px; flex:0 0 auto; }
+    .brand { font-size:21px; line-height:1.2; letter-spacing:.5px; font-weight:840; margin:0; }
+    .subbrand { font-size:13px; margin:4px 0 0; opacity:.88; }
+    .top-tag { margin-left:auto; font-size:12px; color:#fff; border:1px solid #ffffff70; padding:5px 13px; border-radius:30px; white-space:nowrap; }
+    main { max-width:1090px; padding:34px 22px 58px; margin:0 auto; }
+    .kicker { text-transform:uppercase; font-size:12px; letter-spacing:1.5px; font-weight:850; color:var(--teal); }
+    h1 { font-size:clamp(27px,4vw,37px); margin:7px 0 4px; letter-spacing:-.6px; line-height:1.35; }
+    .lede { color:var(--muted); margin:0 0 26px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,.86fr); gap:24px; align-items:start; }
+    .card { border-radius:19px; padding:29px; background:var(--paper); border:1px solid var(--line); box-shadow:var(--shadow); }
+    .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:27px; }
+    .step { display:flex; align-items:center; gap:8px; border-radius:12px; background:#f0f5f6; color:#718692; padding:11px 9px; font-size:12px; font-weight:750; line-height:1.3; }
+    .step .number { display:grid; place-items:center; border-radius:50%; width:24px; height:24px; flex:0 0 auto; border:1px solid #bfced3; }
+    .step.active { color:var(--teal-dark); background:var(--highlight); }
+    .step.active .number { border-color:var(--teal); background:var(--teal); color:#fff; }
+    .step.done { color:#087a5e; }
+    .step.done .number { border-color:#90c9b1; background:#e0f3e9; }
+    h2 { margin:0 0 4px; font-size:23px; line-height:1.35; }
+    h3 { margin:0 0 10px; font-size:20px; line-height:1.4; }
+    .section-intro { color:var(--muted); margin:0 0 23px; font-size:14px; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    .field { margin-bottom:18px; }
+    label.caption { display:block; font-size:14px; font-weight:750; margin:0 0 6px; }
+    .req { color:#b33f4f; }
+    input[type="text"] { width:100%; height:48px; background:#fff; color:var(--ink); border:1px solid #c6d8dd; border-radius:10px; padding:11px 13px; }
+    input[readonly] { color:#557180; background:#f2f7f8; }
+    .hint { color:#6d8390; font-size:12px; margin-top:5px; }
+    .agree { display:flex; align-items:flex-start; gap:10px; padding:14px; border:1px solid #d5e4e6; border-radius:11px; background:#f7fafb; margin-bottom:22px; }
+    .agree input { margin:6px 0 0; width:16px; height:16px; accent-color:var(--teal); flex:0 0 auto; }
+    .agree label { font-size:13px; }
+    .actions { display:flex; flex-wrap:wrap; gap:11px; margin-top:23px; }
+    .btn { border:0; border-radius:11px; padding:11px 19px; font-size:15px; font-weight:770; min-height:46px; }
+    .btn.primary { color:#fff; background:var(--teal); }
+    .btn.primary:hover:not(:disabled) { background:var(--teal-dark); }
+    .btn.secondary { background:#eaf2f4; color:var(--ink); }
+    .btn.secondary:hover:not(:disabled) { background:#dce9ec; }
+    .error { display:none; background:#fff0f0; border:1px solid #efc8cf; color:#9b303d; border-radius:11px; padding:11px 14px; font-size:14px; margin-bottom:18px; }
+    .error.show { display:block; }
+    .notice { font-size:13px; color:#486779; padding:13px 16px; border-radius:12px; border:1px solid #d3e6e9; background:#f0f8fa; margin-top:20px; }
+    .notice strong { color:#154c5c; }
+    .warning { background:var(--warm); border-color:#f0dfac; color:#775c20; }
+    .warning strong { color:#735016; }
+    .side-eyebrow { color:var(--teal); font-size:12px; font-weight:800; letter-spacing:1.1px; margin-bottom:8px; }
+    .facts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0 22px; }
+    .fact { border:1px solid var(--line); background:#f7fafb; border-radius:12px; padding:15px; }
+    .fact strong { display:block; font-size:26px; line-height:1.2; }
+    .fact span { font-size:12px; color:var(--muted); }
+    ol { padding-left:23px; margin:7px 0 0; }
+    ol li { margin-bottom:13px; }
+    .mini { font-size:13px; color:var(--muted); }
+    dl { display:grid; grid-template-columns:135px minmax(0,1fr); column-gap:13px; row-gap:14px; margin:22px 0 0; }
+    dt { color:var(--muted); font-size:14px; }
+    dd { margin:0; font-weight:720; overflow-wrap:anywhere; }
+    .instructions { padding-left:24px; margin-top:18px; }
+    .instructions li { margin-bottom:14px; }
+    .finished { text-align:center; border:1px solid #cfe7df; border-radius:13px; padding:20px; background:#f1faf6; margin-top:19px; }
+    .finished .tick { font-size:35px; }
+    .finished h3 { margin:7px 0; }
+    .muted { color:var(--muted); }
+    footer { max-width:1090px; padding:0 22px 30px; margin:auto; font-size:12px; color:#718795; }
+    @media(max-width:850px) { .layout { grid-template-columns:1fr; } .card { padding:24px; } }
+    @media(max-width:480px) { .top { padding:15px; } main { padding:27px 15px 42px; } .card { padding:20px; } .brand { font-size:17px; } .top-tag { display:none; } .two { grid-template-columns:1fr; gap:0; } .steps { gap:4px; } .step { padding:7px 5px; font-size:10px; gap:4px; } .step .number { width:21px; height:21px; } .btn { flex:1; } dl { grid-template-columns:105px 1fr; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="mark" aria-hidden="true">🏭</div><div><p class="brand">INDUSTRIAL PLANT DESIGN</p><p class="subbrand">RMUTI · ระบบสอบกลางภาค · สาขาวิศวกรรมการผลิต</p></div><span class="top-tag">แบบทดสอบหน้าระบบ · ขั้นตอนที่ 1</span></div>
+</header>
+<main>
+  <div class="kicker">Midterm examination · Student information</div>
+  <h1>ข้อมูลผู้เข้าสอบกลางภาค</h1>
+  <p class="lede">นักศึกษากรอกข้อมูลและตรวจสอบความถูกต้องก่อนอ่านคำชี้แจงการสอบ<br>ระบบยังไม่เริ่มจับเวลาขณะกรอกข้อมูล</p>
+  <div class="layout">
+    <section class="card" aria-label="กรอกข้อมูลและยืนยันผู้เข้าสอบ">
+      <div class="steps" aria-label="ความคืบหน้าการเตรียมสอบ">
+        <div class="step active" id="step-1"><span class="number">1</span><span>กรอกข้อมูล</span></div>
+        <div class="step" id="step-2"><span class="number">2</span><span>ยืนยันข้อมูล</span></div>
+        <div class="step" id="step-3"><span class="number">3</span><span>คำชี้แจง</span></div>
+      </div>
+
+      <div id="form-view">
+        <h2 id="form-title" tabindex="-1">ขั้นตอนที่ 1 · กรอกข้อมูลผู้เข้าสอบ</h2>
+        <p class="section-intro">กรุณาใช้ชื่อและรหัสนักศึกษาตามทะเบียนเรียน เพื่อให้ผู้สอนตรวจสอบได้ถูกต้อง</p>
+        <div id="form-error" class="error" role="alert" aria-live="assertive"></div>
+        <form id="student-form" novalidate>
+          <div class="two">
+            <div class="field"><label class="caption" for="first-name">ชื่อ <span class="req">*</span></label><input id="first-name" type="text" autocomplete="given-name" maxlength="60" placeholder="เช่น สมชาย" required /></div>
+            <div class="field"><label class="caption" for="last-name">นามสกุล <span class="req">*</span></label><input id="last-name" type="text" autocomplete="family-name" maxlength="60" placeholder="เช่น ใจดี" required /></div>
+          </div>
+          <div class="field"><label class="caption" for="student-id">รหัสนักศึกษา <span class="req">*</span></label><input id="student-id" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="กรอกรหัสนักศึกษา" required aria-describedby="id-hint" /><div class="hint" id="id-hint">ตัวเลข 6–20 หลัก (สามารถปรับรูปแบบให้ตรงกับทะเบียนเรียนก่อนใช้งานจริง)</div></div>
+          <div class="field"><label class="caption" for="department">สาขาวิชา</label><input id="department" type="text" value="วิศวกรรมการผลิต" readonly /></div>
+          <div class="agree"><input id="verify" type="checkbox" required /><label for="verify">ข้าพเจ้ายืนยันว่าชื่อ นามสกุล และรหัสนักศึกษาที่กรอกเป็นข้อมูลของตนเอง และยินยอมให้ใช้ข้อมูลดังกล่าวเพื่อจัดการสอบตามที่ผู้สอนแจ้ง</label></div>
+          <div class="actions"><button class="btn primary" type="submit">ตรวจสอบข้อมูลต่อ →</button></div>
+        </form>
+        <div class="notice warning"><strong>รุ่นสาธิต:</strong> ข้อมูลอยู่เฉพาะบนหน้าจอที่เปิดอยู่ ไม่ส่งไป Firebase ไม่บันทึกลงเครื่อง และยังไม่มีการยืนยันตัวตนจริง กรุณาอย่าใช้เป็นระบบสอบจริงในขั้นตอนนี้</div>
+      </div>
+
+      <div id="review-view" hidden>
+        <h2 id="review-title" tabindex="-1">ขั้นตอนที่ 2 · ยืนยันข้อมูล</h2>
+        <p class="section-intro">ตรวจสอบชื่อและรหัสนักศึกษาให้ตรงกับทะเบียนเรียน ก่อนดำเนินการต่อ</p>
+        <dl><dt>ชื่อ</dt><dd id="r-first"></dd><dt>นามสกุล</dt><dd id="r-last"></dd><dt>รหัสนักศึกษา</dt><dd id="r-id"></dd><dt>สาขาวิชา</dt><dd>วิศวกรรมการผลิต</dd></dl>
+        <div class="notice"><strong>หมายเหตุ:</strong> ข้อมูลที่แสดงยังเป็นข้อมูลบนหน้าเว็บเท่านั้น การยืนยันในขั้นตอนนี้ไม่ใช่การส่งข้อมูลเข้าสู่ฐานข้อมูล</div>
+        <div class="actions"><button type="button" class="btn secondary" id="edit-btn">← กลับไปแก้ไข</button><button type="button" class="btn primary" id="confirm-btn">ยืนยันและอ่านคำชี้แจง →</button></div>
+      </div>
+
+      <div id="instructions-view" hidden>
+        <h2 id="instructions-title" tabindex="-1">ขั้นตอนที่ 3 · คำชี้แจงก่อนสอบ</h2>
+        <p class="section-intro">ยืนยันข้อมูลเรียบร้อยแล้วในรุ่นสาธิต โปรดอ่านข้อกำหนดก่อนเข้าสู่ระบบสอบจริง</p>
+        <div class="finished"><div class="tick" aria-hidden="true">✓</div><h3>ตรวจสอบข้อมูลผู้เข้าสอบแล้ว</h3><p class="mini">ผู้เข้าสอบ: <strong id="summary-name"></strong><br>รหัสนักศึกษา: <strong id="summary-id"></strong></p></div>
+        <ol class="instructions">
+          <li>ข้อสอบกลางภาควิชา <strong>Industrial Plant Design จำนวน 80 ข้อ</strong></li>
+          <li>ระยะเวลาสอบ <strong>90 นาที</strong> โดยจะเริ่มจับเวลาเมื่อกดเริ่มสอบในระบบจริงเท่านั้น</li>
+          <li>อ่านคำถามให้ครบและเลือกคำตอบตามที่โจทย์กำหนด</li>
+          <li>ตรวจสอบคำตอบให้เรียบร้อยก่อนกดส่งข้อสอบ</li>
+          <li>หากอินเทอร์เน็ตขัดข้องหรือพบปัญหา ให้แจ้งผู้คุมสอบทันที</li>
+        </ol>
+        <div class="notice warning"><strong>ยังไม่เปิดสอบ:</strong> ปุ่มเริ่มสอบถูกปิดไว้ในไฟล์ขั้นตอนที่ 1 และยังไม่มีข้อสอบ นาฬิกา หรือการบันทึกผลลง Firebase</div>
+        <div class="actions"><button type="button" class="btn secondary" id="review-again-btn">← กลับไปตรวจสอบข้อมูล</button><button type="button" class="btn primary" disabled aria-disabled="true" title="จะเปิดใช้งานเมื่อระบบข้อสอบและบันทึกผลพร้อม">เริ่มทำข้อสอบ (ยังไม่เปิด)</button></div>
+      </div>
+    </section>
+
+    <aside class="card" aria-label="รายละเอียดการสอบ">
+      <div class="side-eyebrow">EXAMINATION OVERVIEW</div>
+      <h3>รายละเอียดการสอบ</h3>
+      <p class="mini">รายวิชา Industrial Plant Design · สาขาวิศวกรรมการผลิต</p>
+      <div class="facts"><div class="fact"><strong>80</strong><span>จำนวนข้อสอบ</span></div><div class="fact"><strong>90</strong><span>นาที</span></div></div>
+      <div class="side-eyebrow">BEFORE YOU BEGIN</div>
+      <h3>ขั้นตอนก่อนเข้าสอบ</h3>
+      <ol><li>กรอกชื่อ นามสกุล และรหัสนักศึกษา</li><li>ตรวจทานและยืนยันข้อมูลให้ถูกต้อง</li><li>อ่านคำชี้แจง ก่อนเข้าสู่หน้าข้อสอบเมื่อระบบพร้อม</li></ol>
+      <div class="notice"><strong>สถานะระบบ:</strong> ขั้นตอนที่ 1 (ทดสอบหน้ากรอกข้อมูล) ไม่บันทึกหรือส่งข้อมูล ไม่เริ่มนับเวลา และยังไม่ใช่ข้อสอบจริง</div>
+    </aside>
+  </div>
+</main>
+<footer>Industrial Plant Design · Midterm exam interface · Prototype v0.1 · ไม่เชื่อมต่อ Firebase ในรุ่นนี้</footer>
+<script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const names = ['form', 'review', 'instructions'];
+    const details = { first:'', last:'', id:'' };
+    function switchTo(view) {
+      names.forEach(name => $(name + '-view').hidden = name !== view);
+      const index = names.indexOf(view);
+      names.forEach((name, i) => {
+        const el = $('step-' + (i + 1));
+        el.classList.toggle('active', i === index);
+        el.classList.toggle('done', i < index);
+        if (i === index) el.setAttribute('aria-current', 'step');
+        else el.removeAttribute('aria-current');
+      });
+      $(view === 'form' ? 'form-title' : view === 'review' ? 'review-title' : 'instructions-title').focus();
+    }
+    function showError(message) {
+      const el = $('form-error'); el.textContent = message; el.classList.add('show');
+    }
+    $('student-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      $('form-error').textContent = ''; $('form-error').classList.remove('show');
+      const first = $('first-name').value.trim().replace(/\s+/g, ' ');
+      const last = $('last-name').value.trim().replace(/\s+/g, ' ');
+      const id = $('student-id').value.trim();
+      if (!first || !last) { showError('กรุณากรอกชื่อและนามสกุลให้ครบถ้วน'); return; }
+      if (!/[\p{L}]/u.test(first) || !/[\p{L}]/u.test(last)) { showError('กรุณาตรวจสอบชื่อและนามสกุลให้ถูกต้อง'); return; }
+      if (!/^\d{6,20}$/.test(id)) { showError('รหัสนักศึกษาต้องเป็นตัวเลข 6–20 หลัก'); return; }
+      if (!$('verify').checked) { showError('กรุณาติ๊กช่องยืนยันความถูกต้องของข้อมูล'); return; }
+      details.first = first; details.last = last; details.id = id;
+      $('r-first').textContent = first;
+      $('r-last').textContent = last;
+      $('r-id').textContent = id;
+      switchTo('review');
+    });
+    $('edit-btn').addEventListener('click', () => switchTo('form'));
+    $('confirm-btn').addEventListener('click', () => {
+      $('summary-name').textContent = details.first + ' ' + details.last;
+      $('summary-id').textContent = details.id;
+      switchTo('instructions');
+    });
+    $('review-again-btn').addEventListener('click', () => switchTo('review'));
+  })();
+</script>
+</body>
+</html>
