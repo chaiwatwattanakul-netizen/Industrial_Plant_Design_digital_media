@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>ทดสอบ Google Sign-in | Industrial Plant Design</title>
+  <style>
+    :root{--teal:#087c80;--teal-deep:#075d68;--navy:#18334b;--text:#263d50;--muted:#61778a;--bg:#f2f7f8;--line:#d7e7e8;--good:#187e60;--bad:#b14438;--warning:#9a5a12;--white:#fff}
+    *{box-sizing:border-box}html{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.65}
+    .top{background:linear-gradient(115deg,#067c80,#145777);color:#fff;padding:22px max(24px,calc((100vw - 1024px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:13px;background:#ffffff26;border:1px solid #ffffff4b;display:grid;place-items:center;font-size:24px}
+    .brand strong{display:block;font-size:19px;line-height:1.3;letter-spacing:.03em}.brand small{font-size:13px;opacity:.87}
+    .top a{color:#fff;text-decoration:none;font-weight:600;border:1px solid #ffffff73;padding:8px 13px;border-radius:10px;font-size:14px}.top a:hover{background:#ffffff20}
+    main{max-width:1024px;margin:auto;padding:28px 20px 60px}.crumb{color:var(--muted);font-weight:650;font-size:13px;letter-spacing:.06em}.hero h1{font-size:clamp(24px,3.8vw,34px);color:var(--navy);margin:8px 0}.hero p{margin:0 0 21px;color:var(--muted);max-width:770px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:20px;align-items:start}
+    .card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 6px 24px #16475a0b}
+    .eyebrow{font-size:12px;color:var(--teal);font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+    .pill{display:inline-flex;align-items:center;gap:8px;border-radius:100px;padding:5px 11px;font-size:13px;background:#eaf1f4;color:#4f6372;font-weight:700}.pill:before{content:"";width:8px;height:8px;background:#879ca9;border-radius:50%}.pill.ok{background:#e4f6ee;color:var(--good)}.pill.ok:before{background:var(--good)}.pill.err{background:#ffeded;color:var(--bad)}.pill.err:before{background:var(--bad)}
+    h2{margin:13px 0 11px;color:var(--navy);font-size:23px}h3{margin:0 0 12px;font-size:18px;color:var(--navy)}
+    .action{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
+    button{border:0;border-radius:12px;padding:13px 19px;font:inherit;font-weight:750;cursor:pointer;transition:transform .1s,background .15s}
+    button:focus-visible,a:focus-visible{outline:3px solid #f2bd55;outline-offset:3px}button:active{transform:translateY(1px)}button:disabled{opacity:.55;cursor:not-allowed}
+    .google{display:flex;align-items:center;gap:10px;background:var(--teal);color:#fff}.google:hover:not(:disabled){background:var(--teal-deep)}
+    .signout{background:#e9f1f3;color:var(--navy)}.signout:hover:not(:disabled){background:#dae8eb}
+    .g-icon{font-weight:850;display:inline-grid;place-items:center;background:white;color:#4285f4;width:26px;height:26px;border-radius:5px;font-size:18px}
+    .note{background:#eff7f7;border-left:4px solid var(--teal);padding:12px 15px;border-radius:8px;margin-top:18px;font-size:14px}
+    .note.warn{background:#fff7ea;border-left-color:#d19c42}.hide{display:none!important}
+    .error{margin-top:15px;padding:12px 14px;border:1px solid #f4cbc7;background:#fff1ef;border-radius:10px;color:#922e2a;white-space:pre-wrap;font-size:14px}
+    dl{display:grid;grid-template-columns:135px minmax(0,1fr);margin:16px 0 0;gap:9px 12px}dt{font-weight:700;color:var(--muted);font-size:14px}dd{margin:0;overflow-wrap:anywhere;color:var(--navy);font-size:15px}
+    .userdata{background:#f4f9fa;border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:18px}
+    .steps{margin:0;padding-left:22px}.steps li{margin:0 0 11px}.steps li:last-child{margin:0}
+    .check{color:var(--good);font-weight:750}.footer{color:var(--muted);font-size:12px;margin-top:20px}
+    .small{color:var(--muted);font-size:13px}.code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;font-size:12px;background:#eaf1f3;padding:2px 6px;border-radius:4px}
+    @media(max-width:740px){.layout{grid-template-columns:1fr}.card{padding:20px}.top{padding:18px 20px}.action{flex-direction:column}.action button{justify-content:center}.brand strong{font-size:17px}dl{grid-template-columns:110px minmax(0,1fr)}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">🏭</span><div><strong>INDUSTRIAL PLANT DESIGN</strong><small>RMUTI · ระบบทดสอบเชื่อมต่อ Firebase</small></div></div>
+    <a href="./index.html" title="กลับหน้าแรกเมื่อวางไฟล์ไว้ในโฟลเดอร์หลัก">⌂ กลับหน้าแรก</a>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="crumb">SYSTEM TEST / GOOGLE AUTHENTICATION</div>
+      <h1>ทดสอบเข้าสู่ระบบด้วย Google</h1>
+      <p>ทดสอบการเชื่อมต่อ Firebase Authentication ก่อนพัฒนาระบบสอบกลางภาค 80 ข้อ (90 นาที) สำหรับนักศึกษาสาขาวิศวกรรมการผลิต</p>
+    </section>
+    <div class="layout">
+      <section class="card" aria-labelledby="login-title">
+        <div class="eyebrow">01 · เชื่อมต่อบัญชี</div>
+        <span id="statusBadge" class="pill" role="status">กำลังเตรียมระบบ</span>
+        <h2 id="login-title">เข้าสู่ระบบทดสอบ</h2>
+        <p id="statusText">กำลังโหลด Firebase SDK…</p>
+        <div class="action">
+          <button id="loginBtn" class="google" type="button" disabled><span class="g-icon" aria-hidden="true">G</span>เข้าสู่ระบบด้วย Google</button>
+          <button id="logoutBtn" class="signout hide" type="button" disabled>ออกจากระบบ</button>
+        </div>
+        <div id="errorBox" class="error hide" role="alert"></div>
+        <div id="userBox" class="userdata hide" aria-label="ข้อมูลบัญชีที่เข้าสู่ระบบ">
+          <strong class="check">✓ Google Sign-in ทำงานสำเร็จ</strong>
+          <dl>
+            <dt>ชื่อบัญชี</dt><dd id="userName">—</dd>
+            <dt>อีเมล</dt><dd id="userEmail">—</dd>
+            <dt>Firebase UID</dt><dd id="userUid" class="code">—</dd>
+            <dt>ยืนยันอีเมล</dt><dd id="emailVerified">—</dd>
+          </dl>
+        </div>
+        <div class="note" id="fileWarning">
+          <strong>โปรดทดสอบผ่านเว็บไซต์ GitHub Pages</strong> ไม่ควรเปิดไฟล์ด้วย <span class="code">file://</span> เพราะ Google Sign-in ต้องใช้โดเมนที่ Firebase อนุญาต
+        </div>
+        <div class="footer">หน้านี้ใช้ตรวจการเข้าสู่ระบบเท่านั้น ไม่ได้อ่านหรือเขียนข้อมูลใน Firestore และยังไม่ได้เปิดสิทธิ์เข้าสอบจริง</div>
+      </section>
+      <aside class="card" aria-label="ขั้นตอนการทดสอบ">
+        <div class="eyebrow">02 · วิธีทดสอบ</div>
+        <h3>ทำตามทีละขั้น</h3>
+        <ol class="steps">
+          <li>อัปโหลดไฟล์ <span class="code">firebase-login-test.html</span> ไปไว้ที่โฟลเดอร์หลักของ GitHub Repository</li>
+          <li>เปิดไฟล์ผ่าน URL ของ GitHub Pages ด้วย <strong>https://</strong></li>
+          <li>กด <strong>เข้าสู่ระบบด้วย Google</strong> แล้วเลือกบัญชีของอาจารย์เพื่อทดลอง</li>
+          <li>ตรวจว่าแสดงชื่อ อีเมล และ <strong>Firebase UID</strong> ได้</li>
+          <li>ตรวจหน้า <strong>Firebase Console → Authentication → Users</strong> ว่ามีบัญชีใหม่ปรากฏ</li>
+          <li>กด <strong>ออกจากระบบ</strong> เพื่อทดสอบการสิ้นสุดเซสชัน</li>
+        </ol>
+        <div class="note warn"><strong>ความปลอดภัย:</strong> การลงชื่อเข้าใช้ด้วย Google ยังไม่ใช่การอนุญาตให้เข้าสอบ ต้องตรวจรายชื่อนักศึกษาที่มีสิทธิ์และกำหนด Security Rules เพิ่มเติมก่อนใช้จริง</div>
+      </aside>
+    </div>
+  </main>
+  <script>
+    // Status fallback when the CDN module cannot load.
+    window.__firebaseTestLoaded = false;
+    if (location.protocol === 'file:') {
+      document.getElementById('fileWarning').style.display = 'block';
+      document.getElementById('statusText').textContent = 'ไฟล์ถูกเปิดจากคอมพิวเตอร์โดยตรง กรุณาอัปโหลดขึ้น GitHub Pages ก่อนทดสอบ Google Sign-in';
+    } else {
+      document.getElementById('fileWarning').classList.add('hide');
+    }
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        if (!window.__firebaseTestLoaded) {
+          document.getElementById('statusBadge').textContent = 'โหลดระบบไม่สำเร็จ';
+          document.getElementById('statusBadge').className = 'pill err';
+          document.getElementById('statusText').textContent = 'ไม่สามารถโหลด Firebase SDK ได้ โปรดตรวจการเชื่อมต่ออินเทอร์เน็ตและลองรีเฟรชหน้าเว็บ';
+        }
+      }, 12000);
+    });
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    const firebaseConfig = {
+    "apiKey": "AIzaSyD1zVk16tNtAQBlJ2chhWjQAE6aYdRp5B8",
+    "authDomain": "midterm-ipd.firebaseapp.com",
+    "projectId": "midterm-ipd",
+    "storageBucket": "midterm-ipd.firebasestorage.app",
+    "messagingSenderId": "92001237900",
+    "appId": "1:92001237900:web:15774453f5d9c43ff9b4a9"
+};
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    auth.languageCode = 'th';
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    const badge = document.getElementById('statusBadge');
+    const status = document.getElementById('statusText');
+    const login = document.getElementById('loginBtn');
+    const logout = document.getElementById('logoutBtn');
+    const userBox = document.getElementById('userBox');
+    const errorBox = document.getElementById('errorBox');
+    let busy = false;
+    let currentUser = null;
+
+    function setState(kind, title, detail) {
+      badge.className = `pill ${kind}`;
+      badge.textContent = title;
+      status.textContent = detail;
+    }
+    function setError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.remove('hide');
+    }
+    function clearError() { errorBox.textContent = ''; errorBox.classList.add('hide'); }
+    function render(user) {
+      currentUser = user;
+      if (user) {
+        setState('ok', 'เชื่อมต่อแล้ว', 'เข้าสู่ระบบด้วย Google สำเร็จ สามารถตรวจสอบ UID ด้านล่างได้');
+        document.getElementById('userName').textContent = user.displayName || 'ไม่ระบุ';
+        document.getElementById('userEmail').textContent = user.email || 'ไม่ระบุ';
+        document.getElementById('userUid').textContent = user.uid;
+        document.getElementById('emailVerified').textContent = user.emailVerified ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน';
+        userBox.classList.remove('hide');
+      } else {
+        setState('', 'พร้อมทดสอบ', 'คลิกปุ่มด้านล่างเพื่อทดลองเข้าสู่ระบบด้วยบัญชี Google');
+        userBox.classList.add('hide');
+      }
+      login.classList.toggle('hide', !!user);
+      logout.classList.toggle('hide', !user);
+      login.disabled = busy || !!user || location.protocol === 'file:';
+      logout.disabled = busy || !user;
+    }
+    function friendlyError(error) {
+      switch (error?.code) {
+        case 'auth/unauthorized-domain': return 'โดเมนนี้ยังไม่ได้รับอนุญาต กรุณาตรวจ Firebase → Authentication → Settings → Authorized domains';
+        case 'auth/popup-blocked': return 'เบราว์เซอร์บล็อกหน้าต่าง Google โปรดอนุญาตป๊อปอัปแล้วกดอีกครั้ง';
+        case 'auth/popup-closed-by-user': return 'ปิดหน้าต่างเลือกบัญชีก่อนเข้าสู่ระบบ สามารถลองใหม่ได้';
+        case 'auth/cancelled-popup-request': return 'มีการเปิดหน้าต่างเข้าสู่ระบบซ้ำ กรุณาลองใหม่อีกครั้ง';
+        case 'auth/operation-not-allowed': return 'ยังไม่ได้เปิด Google Sign-in ใน Firebase Authentication';
+        case 'auth/network-request-failed': return 'การเชื่อมต่ออินเทอร์เน็ตหรือ Firebase มีปัญหา กรุณาลองอีกครั้ง';
+        case 'auth/internal-error': return 'Firebase พบข้อผิดพลาดภายใน กรุณาลองใหม่ และตรวจการตั้งค่าโปรเจกต์';
+        default: return `เข้าสู่ระบบไม่สำเร็จ (${error?.code || 'unknown'}) กรุณาลองอีกครั้ง`;
+      }
+    }
+    window.__firebaseTestLoaded = true;
+    setState('', 'กำลังตรวจเซสชัน', 'กำลังตรวจว่ามีบัญชี Google เข้าสู่ระบบอยู่แล้วหรือไม่…');
+    onAuthStateChanged(auth, user => {
+      busy = false;
+      clearError();
+      render(user);
+    }, error => {
+      busy = false;
+      render(null);
+      setError(friendlyError(error));
+    });
+    login.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      login.disabled = true;
+      clearError();
+      setState('', 'กำลังเข้าสู่ระบบ', 'กำลังเปิดหน้าต่าง Google สำหรับเลือกบัญชี…');
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        setError(friendlyError(err));
+        if (!auth.currentUser) setState('err', 'ไม่สามารถเข้าสู่ระบบ', 'ตรวจสอบข้อความแจ้งเตือนแล้วกดเข้าสู่ระบบอีกครั้ง');
+      } finally {
+        busy = false;
+        login.disabled = !!auth.currentUser || location.protocol === 'file:';
+      }
+    });
+    logout.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      logout.disabled = true;
+      clearError();
+      try {
+        await signOut(auth);
+      } catch (err) {
+        setError('ออกจากระบบไม่สำเร็จ: ' + friendlyError(err));
+      } finally {
+        busy = false;
+        render(auth.currentUser);
+      }
+    });
+  </script>
+</body>
+</html>
