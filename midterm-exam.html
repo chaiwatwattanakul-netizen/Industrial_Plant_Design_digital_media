@@ -147,7 +147,7 @@
             <div class="field"><label class="caption" for="first-name">ชื่อ <span class="req">*</span></label><input id="first-name" type="text" autocomplete="given-name" maxlength="60" placeholder="เช่น สมชาย" required /></div>
             <div class="field"><label class="caption" for="last-name">นามสกุล <span class="req">*</span></label><input id="last-name" type="text" autocomplete="family-name" maxlength="60" placeholder="เช่น ใจดี" required /></div>
           </div>
-          <div class="field"><label class="caption" for="student-id">รหัสนักศึกษา <span class="req">*</span></label><input id="student-id" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="กรอกรหัสนักศึกษา" required aria-describedby="id-hint" /><div class="hint" id="id-hint">ตัวเลข 6–20 หลัก (สามารถปรับรูปแบบให้ตรงกับทะเบียนเรียนก่อนใช้งานจริง)</div></div>
+          <div class="field"><label class="caption" for="student-id">รหัสนักศึกษา <span class="req">*</span></label><input id="student-id" type="text" inputmode="text" autocomplete="off" maxlength="13" placeholder="ตัวอย่างรูปแบบ 67172310000-0" required aria-describedby="id-hint" /><div class="hint" id="id-hint">กรอกเลข 11 หลัก ตามด้วย - และเลขอีก 1 หลัก (หรือกรอกเลข 12 หลัก ระบบจะเติมขีดกลางให้) · รุ่นทดลองนี้ยังไม่ตรวจเทียบรายชื่อผู้มีสิทธิ์สอบ</div></div>
           <div class="field"><label class="caption" for="department">สาขาวิชา</label><input id="department" type="text" value="วิศวกรรมการผลิต" readonly /></div>
           <div class="agree"><input id="verify" type="checkbox" required /><label for="verify">ข้าพเจ้ายืนยันว่าชื่อ นามสกุล และรหัสนักศึกษาที่กรอกเป็นข้อมูลของตนเอง และยินยอมให้ใช้ข้อมูลดังกล่าวเพื่อจัดการสอบตามที่ผู้สอนแจ้ง</label></div>
           <div class="actions"><button class="btn primary" type="submit">ตรวจสอบข้อมูลต่อ →</button></div>
@@ -226,12 +226,12 @@
       <div class="side-eyebrow">BEFORE YOU BEGIN</div>
       <h3>ขั้นตอนก่อนเข้าสอบ</h3>
       <ol><li>กรอกชื่อ นามสกุล และรหัสนักศึกษา</li><li>ตรวจทานและยืนยันข้อมูลให้ถูกต้อง</li><li>อ่านคำชี้แจง ก่อนเข้าสู่หน้าข้อสอบเมื่อระบบพร้อม</li></ol>
-      <div class="notice"><strong>สถานะระบบ:</strong> Prototype v0.2 มีแบบทดสอบตัวอย่าง 5 ข้อ จับเวลาภายในเบราว์เซอร์ เริ่มจับเวลาเฉพาะเมื่อกดเริ่มทดสอบ และยังไม่เชื่อม Firebase</div>
+      <div class="notice"><strong>สถานะระบบ:</strong> Prototype v0.2.1 มีแบบทดสอบตัวอย่าง 5 ข้อ จับเวลาภายในเบราว์เซอร์ เริ่มจับเวลาเฉพาะเมื่อกดเริ่มทดสอบ และยังไม่เชื่อม Firebase</div>
     </aside>
   </div>
 </main>
 <dialog id="submit-dialog" aria-labelledby="submit-dialog-title" aria-describedby="submit-dialog-detail"><h3 id="submit-dialog-title">ยืนยันการส่งแบบทดสอบตัวอย่าง</h3><p id="submit-dialog-detail"></p><p class="mini">เมื่อยืนยันแล้ว จะกลับไปแก้คำตอบไม่ได้ และข้อมูลจะไม่ถูกส่งให้ผู้สอน</p><div class="actions"><button type="button" class="btn secondary" id="cancel-submit-btn">กลับไปตรวจคำตอบ</button><button type="button" class="btn primary" id="confirm-submit-btn">ยืนยันส่งแบบทดสอบ</button></div></dialog>
-<footer>Industrial Plant Design · Interactive sample 5 questions · Prototype v0.2 · ไม่มีการตรวจคะแนนหรือส่งข้อมูล Firebase</footer>
+<footer>Industrial Plant Design · Interactive sample 5 questions · Prototype v0.2.1 · ไม่มีการตรวจคะแนนหรือส่งข้อมูล Firebase</footer>
 <script>
   (() => {
     'use strict';
@@ -306,10 +306,12 @@
       $('form-error').classList.remove('show');
       const first = $('first-name').value.trim().replace(/\s+/g,' ');
       const last = $('last-name').value.trim().replace(/\s+/g,' ');
-      const id = $('student-id').value.trim();
+      const rawId = $('student-id').value.trim().replace(/\s/g,'');
+      const id = /^\d{12}$/.test(rawId) ? rawId.slice(0,11)+'-'+rawId.slice(11) : rawId;
       if (!first || !last) { showError('กรุณากรอกชื่อและนามสกุลให้ครบถ้วน'); return; }
       if (!/[\p{L}]/u.test(first) || !/[\p{L}]/u.test(last)) { showError('กรุณาตรวจสอบชื่อและนามสกุลให้ถูกต้อง'); return; }
-      if (!/^\d{6,20}$/.test(id)) { showError('รหัสนักศึกษาต้องเป็นตัวเลข 6–20 หลัก'); return; }
+      if (!/^\d{11}-\d$/.test(id)) { showError('รหัสนักศึกษาต้องมีตัวเลข 11 หลัก-1 หลัก เช่น 67172310000-0'); return; }
+      $('student-id').value = id;
       if (!$('verify').checked) { showError('กรุณาติ๊กช่องยืนยันความถูกต้องของข้อมูล'); return; }
       Object.assign(details,{first,last,id});
       $('r-first').textContent=first;
