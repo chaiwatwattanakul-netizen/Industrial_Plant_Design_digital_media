@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+<meta name="description" content="ระบบสอบกลางภาค Industrial Plant Design รุ่นทดลองพร้อมตรวจรายชื่อผู้มีสิทธิ์สอบผ่าน Firebase" />
+  <title>แบบทดสอบตัวอย่าง 5 ข้อ | Industrial Plant Design</title>
+  <style>
+    :root { --ink:#17324a; --muted:#617786; --teal:#087f84; --teal-dark:#065d66; --sea:#edf7f7; --line:#dae5e9; --paper:#fff; --bg:#f3f8f9; --highlight:#dbf4ef; --warm:#fff9ea; --shadow:0 15px 38px rgba(27,70,87,.075); }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+    button:focus-visible,input:focus-visible { outline:3px solid #69cad0; outline-offset:2px; }
+    button:disabled { opacity:.48; cursor:not-allowed; }
+    [hidden] { display:none !important; }
+    header { background:linear-gradient(112deg,#088084 0%,#0f6c7d 52%,#17486c 100%); color:#fff; }
+    .top { max-width:1090px; margin:0 auto; padding:21px 22px; display:flex; align-items:center; gap:15px; }
+    .mark { width:52px; height:52px; display:grid; place-items:center; background:#ffffff23; border:1px solid #ffffff52; border-radius:15px; font-size:28px; flex:0 0 auto; }
+    .brand { font-size:21px; line-height:1.2; letter-spacing:.5px; font-weight:840; margin:0; }
+    .subbrand { font-size:13px; margin:4px 0 0; opacity:.88; }
+    .top-tag { margin-left:auto; font-size:12px; color:#fff; border:1px solid #ffffff70; padding:5px 13px; border-radius:30px; white-space:nowrap; }
+    main { max-width:1090px; padding:34px 22px 58px; margin:0 auto; }
+    .kicker { text-transform:uppercase; font-size:12px; letter-spacing:1.5px; font-weight:850; color:var(--teal); }
+    h1 { font-size:clamp(27px,4vw,37px); margin:7px 0 4px; letter-spacing:-.6px; line-height:1.35; }
+    .lede { color:var(--muted); margin:0 0 26px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,.86fr); gap:24px; align-items:start; }
+    .card { border-radius:19px; padding:29px; background:var(--paper); border:1px solid var(--line); box-shadow:var(--shadow); }
+    .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:27px; }
+    .step { display:flex; align-items:center; gap:8px; border-radius:12px; background:#f0f5f6; color:#718692; padding:11px 9px; font-size:12px; font-weight:750; line-height:1.3; }
+    .step .number { display:grid; place-items:center; border-radius:50%; width:24px; height:24px; flex:0 0 auto; border:1px solid #bfced3; }
+    .step.active { color:var(--teal-dark); background:var(--highlight); }
+    .step.active .number { border-color:var(--teal); background:var(--teal); color:#fff; }
+    .step.done { color:#087a5e; }
+    .step.done .number { border-color:#90c9b1; background:#e0f3e9; }
+    h2 { margin:0 0 4px; font-size:23px; line-height:1.35; }
+    h3 { margin:0 0 10px; font-size:20px; line-height:1.4; }
+    .section-intro { color:var(--muted); margin:0 0 23px; font-size:14px; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    .field { margin-bottom:18px; }
+    label.caption { display:block; font-size:14px; font-weight:750; margin:0 0 6px; }
+    .req { color:#b33f4f; }
+    input[type="text"] { width:100%; height:48px; background:#fff; color:var(--ink); border:1px solid #c6d8dd; border-radius:10px; padding:11px 13px; }
+    input[readonly] { color:#557180; background:#f2f7f8; }
+    .hint { color:#6d8390; font-size:12px; margin-top:5px; }
+    .agree { display:flex; align-items:flex-start; gap:10px; padding:14px; border:1px solid #d5e4e6; border-radius:11px; background:#f7fafb; margin-bottom:22px; }
+    .agree input { margin:6px 0 0; width:16px; height:16px; accent-color:var(--teal); flex:0 0 auto; }
+    .agree label { font-size:13px; }
+    .actions { display:flex; flex-wrap:wrap; gap:11px; margin-top:23px; }
+    .btn { border:0; border-radius:11px; padding:11px 19px; font-size:15px; font-weight:770; min-height:46px; }
+    .btn.primary { color:#fff; background:var(--teal); }
+    .btn.primary:hover:not(:disabled) { background:var(--teal-dark); }
+    .btn.secondary { background:#eaf2f4; color:var(--ink); }
+    .btn.secondary:hover:not(:disabled) { background:#dce9ec; }
+    .error { display:none; background:#fff0f0; border:1px solid #efc8cf; color:#9b303d; border-radius:11px; padding:11px 14px; font-size:14px; margin-bottom:18px; }
+    .error.show { display:block; }
+    .notice { font-size:13px; color:#486779; padding:13px 16px; border-radius:12px; border:1px solid #d3e6e9; background:#f0f8fa; margin-top:20px; }
+    .notice strong { color:#154c5c; }
+    .warning { background:var(--warm); border-color:#f0dfac; color:#775c20; }
+    .warning strong { color:#735016; }
+    .side-eyebrow { color:var(--teal); font-size:12px; font-weight:800; letter-spacing:1.1px; margin-bottom:8px; }
+    .facts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0 22px; }
+    .fact { border:1px solid var(--line); background:#f7fafb; border-radius:12px; padding:15px; }
+    .fact strong { display:block; font-size:26px; line-height:1.2; }
+    .fact span { font-size:12px; color:var(--muted); }
+    ol { padding-left:23px; margin:7px 0 0; }
+    ol li { margin-bottom:13px; }
+    .mini { font-size:13px; color:var(--muted); }
+    dl { display:grid; grid-template-columns:135px minmax(0,1fr); column-gap:13px; row-gap:14px; margin:22px 0 0; }
+    dt { color:var(--muted); font-size:14px; }
+    dd { margin:0; font-weight:720; overflow-wrap:anywhere; }
+    .instructions { padding-left:24px; margin-top:18px; }
+    .instructions li { margin-bottom:14px; }
+    .finished { text-align:center; border:1px solid #cfe7df; border-radius:13px; padding:20px; background:#f1faf6; margin-top:19px; }
+    .finished .tick { font-size:35px; }
+    .finished h3 { margin:7px 0; }
+    .muted { color:var(--muted); }
+    footer { max-width:1090px; padding:0 22px 30px; margin:auto; font-size:12px; color:#718795; }
+    @media(max-width:850px) { .layout { grid-template-columns:1fr; } .card { padding:24px; } }
+    @media(max-width:480px) { .top { padding:15px; } main { padding:27px 15px 42px; } .card { padding:20px; } .brand { font-size:17px; } .top-tag { display:none; } .two { grid-template-columns:1fr; gap:0; } .steps { gap:4px; } .step { padding:7px 5px; font-size:10px; gap:4px; } .step .number { width:21px; height:21px; } .btn { flex:1; } dl { grid-template-columns:105px 1fr; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+
+    /* Interactive 5-question sample exam */
+    .exam-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:13px; margin:0 0 17px; }
+    .exam-head h2 { margin:0; }
+    .timer { font-variant-numeric:tabular-nums; font-weight:850; font-size:23px; line-height:1.25; color:#09686f; background:#e9f8f6; border:1px solid #bee5de; border-radius:13px; padding:10px 15px; white-space:nowrap; }
+    .timer.danger { color:#ae3040; background:#fff0f2; border-color:#f4b4bc; }
+    progress { width:100%; height:10px; border:0; border-radius:10px; overflow:hidden; accent-color:var(--teal); display:block; }
+    progress::-webkit-progress-bar { background:#e8f0f2; }
+    progress::-webkit-progress-value { background:var(--teal); }
+    .progress-caption { font-size:13px; color:var(--muted); margin:6px 0 18px; }
+    .question-card { padding:22px; border:1px solid var(--line); border-radius:15px; background:#fbfdfd; margin:0 0 20px; }
+    .question-label { color:var(--teal); font-weight:820; letter-spacing:.35px; font-size:13px; margin:0 0 9px; }
+    .question-text { font-size:19px; font-weight:750; line-height:1.55; margin:0 0 18px; }
+    .options { display:grid; gap:10px; }
+    .option { display:flex; align-items:flex-start; gap:13px; padding:12px 14px; background:white; border:1px solid #d3e2e5; border-radius:11px; cursor:pointer; }
+    .option:hover { border-color:#66bac0; background:#f3faf9; }
+    .option.selected { background:#e9f8f5; border-color:#0b8987; box-shadow:0 0 0 1px #0b8987 inset; }
+    .option input { accent-color:var(--teal); margin:5px 0 0; flex-shrink:0; width:17px; height:17px; }
+    .option span { flex:1; }
+    .palette-label { font-size:14px; font-weight:780; margin:0 0 10px; }
+    .palette { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 6px; }
+    .qchip { width:43px; height:43px; border-radius:10px; background:#f1f5f6; color:var(--ink); border:1px solid #cad9de; font-weight:800; }
+    .qchip.answered { color:#075f5c; background:#def4ed; border-color:#83c8b7; }
+    .qchip.current { box-shadow:0 0 0 3px #168c92 inset; }
+    .legend { display:flex; gap:16px; flex-wrap:wrap; margin:0 0 16px; color:var(--muted); font-size:12px; }
+    .dot { display:inline-block; width:11px; height:11px; border-radius:3px; vertical-align:middle; margin-right:5px; background:#e3eaec; border:1px solid #b5c7cd; }
+    .dot.answered { background:#b5e3d2; border-color:#83c8b7; }
+    .exam-actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; }
+    .exam-actions .btn { flex:0 1 auto; }
+    .exam-actions .right-actions { display:flex; flex-wrap:wrap; gap:10px; }
+    .result-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin:20px 0; }
+    .result-item { border:1px solid var(--line); padding:15px; border-radius:12px; background:#f7fbfc; }
+    .result-item strong { display:block; font-size:24px; line-height:1.4; font-variant-numeric:tabular-nums; }
+    .result-item span { color:var(--muted); font-size:12px; }
+    dialog { border:1px solid var(--line); border-radius:17px; padding:25px; width:min(430px,calc(100vw - 30px)); background:white; color:var(--ink); box-shadow:0 30px 70px rgba(14,48,63,.25); }
+    dialog::backdrop { background:rgba(7,31,43,.60); }
+    dialog h3 { margin-bottom:8px; }
+    dialog .actions { justify-content:flex-end; }
+    @media(max-width:520px) { .question-card { padding:15px; } .question-text { font-size:17px; } .exam-actions { display:grid; } .exam-actions .right-actions { display:grid; grid-template-columns:1fr 1fr; } .exam-actions .btn { width:100%; padding:10px; } .result-grid { gap:8px; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="mark" aria-hidden="true">🏭</div><div><p class="brand">INDUSTRIAL PLANT DESIGN</p><p class="subbrand">RMUTI · ระบบสอบกลางภาค · สาขาวิศวกรรมการผลิต</p></div><span class="top-tag">Whitelist + Submission v0.4 · ทดลอง 5 ข้อ</span></div>
+</header>
+<main>
+  <div class="kicker">Midterm examination · Interactive sample</div>
+  <h1>ระบบสอบกลางภาค · รุ่นทดลอง 5 ข้อ</h1>
+  <p class="lede">กรอกข้อมูลผู้เข้าสอบ อ่านคำชี้แจง แล้วทดลองทำข้อสอบตัวอย่าง 5 ข้อ<br>ระบบยังไม่เริ่มจับเวลาจนกว่าจะกดเริ่มทำแบบทดสอบ</p>
+  <div class="layout">
+    <section class="card" aria-label="กรอกข้อมูลและยืนยันผู้เข้าสอบ">
+      <div class="steps" aria-label="ความคืบหน้าการเตรียมสอบ">
+        <div class="step active" id="step-1"><span class="number">1</span><span>กรอกข้อมูล</span></div>
+        <div class="step" id="step-2"><span class="number">2</span><span>ยืนยันข้อมูล</span></div>
+        <div class="step" id="step-3"><span class="number">3</span><span>คำชี้แจง</span></div>
+      </div>
+
+      <div id="form-view">
+        <h2 id="form-title" tabindex="-1">ขั้นตอนที่ 1 · กรอกข้อมูลผู้เข้าสอบ</h2>
+        <p class="section-intro">กรุณากรอกชื่อและนามสกุลโดยไม่ใส่คำนำหน้า (นาย/นางสาว) พร้อมรหัสนักศึกษาตามทะเบียนเรียน</p>
+        <div id="form-error" class="error" role="alert" aria-live="assertive"></div>
+        <form id="student-form" novalidate>
+          <div class="two">
+            <div class="field"><label class="caption" for="first-name">ชื่อ <span class="req">*</span></label><input id="first-name" type="text" autocomplete="given-name" maxlength="60" placeholder="เช่น สมชาย" required /></div>
+            <div class="field"><label class="caption" for="last-name">นามสกุล <span class="req">*</span></label><input id="last-name" type="text" autocomplete="family-name" maxlength="60" placeholder="เช่น ใจดี" required /></div>
+          </div>
+          <div class="field"><label class="caption" for="student-id">รหัสนักศึกษา <span class="req">*</span></label><input id="student-id" type="text" inputmode="text" autocomplete="off" maxlength="13" placeholder="ตัวอย่างรูปแบบ 67172310000-0" required aria-describedby="id-hint" /><div class="hint" id="id-hint">กรอกเลข 11 หลัก ตามด้วย - และเลขอีก 1 หลัก (หรือกรอกเลข 12 หลัก ระบบจะเติมขีดกลางให้) · ระบบจะตรวจชื่อและรหัสกับรายชื่อผู้มีสิทธิ์สอบใน Firebase หลังยืนยันข้อมูล</div></div>
+          <div class="field"><label class="caption" for="department">สาขาวิชา</label><input id="department" type="text" value="วิศวกรรมการผลิต" readonly /></div>
+          <div class="agree"><input id="verify" type="checkbox" required /><label for="verify">ข้าพเจ้ายืนยันว่าชื่อ นามสกุล และรหัสนักศึกษาที่กรอกเป็นข้อมูลของตนเอง และยินยอมให้ใช้ข้อมูลดังกล่าวเพื่อจัดการสอบตามที่ผู้สอนแจ้ง</label></div>
+          <div class="actions"><button class="btn primary" type="submit">ตรวจสอบข้อมูลต่อ →</button></div>
+        </form>
+        <div class="notice warning"><strong>รุ่นทดลอง:</strong> ระบบตรวจสอบชื่อและรหัสผ่าน Firebase ก่อนเข้าทำแบบทดสอบ และจะบันทึกคำตอบทั้ง 5 ข้อเมื่อกดยืนยันส่ง การกรอกข้อมูลไม่ใช่การพิสูจน์ตัวตน โปรดใช้ในห้องที่มีผู้คุมสอบ</div>
+      </div>
+
+      <div id="review-view" hidden>
+        <h2 id="review-title" tabindex="-1">ขั้นตอนที่ 2 · ยืนยันข้อมูล</h2>
+        <p class="section-intro">ตรวจสอบชื่อและรหัสนักศึกษาให้ตรงกับทะเบียนเรียน ก่อนดำเนินการต่อ</p>
+        <dl><dt>ชื่อ</dt><dd id="r-first"></dd><dt>นามสกุล</dt><dd id="r-last"></dd><dt>รหัสนักศึกษา</dt><dd id="r-id"></dd><dt>สาขาวิชา</dt><dd>วิศวกรรมการผลิต</dd></dl>
+        <div class="notice"><strong>หมายเหตุ:</strong> เมื่อคลิกตรวจสอบสิทธิ์ ระบบจะตรวจชื่อและรหัสกับบัญชีรายชื่อส่วนตัวผ่าน Firestore และบันทึกหลักฐานการผ่านการตรวจสอบไว้ และจะบันทึกคำตอบเมื่อกดยืนยันส่งแบบทดสอบ</div>
+        <div id="review-error" class="error" role="alert" aria-live="assertive"></div><div id="review-status" class="notice" role="status" aria-live="polite">พร้อมตรวจสอบสิทธิ์จากบัญชีรายชื่อที่เก็บใน Firebase</div><div class="actions"><button type="button" class="btn secondary" id="edit-btn">← กลับไปแก้ไข</button><button type="button" class="btn primary" id="confirm-btn">ตรวจสอบสิทธิ์และอ่านคำชี้แจง →</button></div>
+      </div>
+
+      <div id="instructions-view" hidden>
+        <h2 id="instructions-title" tabindex="-1">ขั้นตอนที่ 3 · คำชี้แจงก่อนสอบ</h2>
+        <p class="section-intro">ระบบตรวจพบชื่อและรหัสนักศึกษาในบัญชีรายชื่อผู้มีสิทธิ์สอบแล้ว โปรดอ่านข้อกำหนดของแบบทดสอบตัวอย่าง</p>
+        <div class="finished"><div class="tick" aria-hidden="true">✓</div><h3>ผ่านการตรวจสอบบัญชีรายชื่อแล้ว</h3><p class="mini">ผู้เข้าสอบ: <strong id="summary-name"></strong><br>รหัสนักศึกษา: <strong id="summary-id"></strong></p></div>
+        <ol class="instructions">
+          <li>ข้อสอบกลางภาควิชา <strong>Industrial Plant Design จำนวน 80 ข้อ</strong></li>
+          <li>ระยะเวลาสอบ <strong>90 นาที</strong> โดยจะเริ่มจับเวลาเมื่อกดเริ่มสอบในระบบจริงเท่านั้น</li>
+          <li>อ่านคำถามให้ครบและเลือกคำตอบตามที่โจทย์กำหนด</li>
+          <li>ตรวจสอบคำตอบให้เรียบร้อยก่อนกดส่งข้อสอบ</li>
+          <li>หากอินเทอร์เน็ตขัดข้องหรือพบปัญหา ให้แจ้งผู้คุมสอบทันที</li>
+        </ol>
+        <div class="notice warning"><strong>เฉพาะรุ่นสาธิต:</strong> มีข้อสอบตัวอย่าง 5 ข้อให้นักศึกษาทดลองกดตอบ โดยจับเวลา 90 นาทีด้วยนาฬิกาบนอุปกรณ์เท่านั้น ไม่ใช่ข้อสอบจริง ไม่ตรวจคะแนน แต่จะบันทึกคำตอบ 5 ข้อลง Firebase เมื่อส่งสำเร็จ หากรีเฟรชก่อนกดส่ง คำตอบและเวลาจะหายไป</div>
+        <div class="actions"><button type="button" class="btn secondary" id="review-again-btn">← กลับไปตรวจสอบข้อมูล</button><button type="button" class="btn primary" id="start-demo-btn">เริ่มแบบทดสอบตัวอย่าง 5 ข้อ →</button></div>
+      </div>
+
+      <div id="exam-view" hidden>
+        <div class="exam-head">
+          <div><div class="kicker">Sample exam · ไม่ใช่ข้อสอบจริง</div><h2 id="exam-title" tabindex="-1">ทำแบบทดสอบ 5 ข้อ</h2></div>
+          <div class="timer" id="timer" role="timer" aria-label="เวลาสอบที่เหลือ">01:30:00</div>
+        </div>
+        <progress id="exam-progress" value="0" max="5" aria-label="ความคืบหน้าจำนวนข้อที่ตอบ"></progress>
+        <p class="progress-caption" id="answered-count">ตอบแล้ว 0 จาก 5 ข้อ</p>
+        <div class="question-card">
+          <div class="question-label" id="question-number">ข้อที่ 1 จาก 5</div>
+          <p class="question-text" id="question-text"></p>
+          <div class="options" id="answer-options" role="radiogroup" aria-label="ตัวเลือกคำตอบ"></div>
+        </div>
+        <p class="palette-label">เลือกหมายเลขข้อเพื่อข้ามไปยังข้ออื่น</p>
+        <div id="question-palette" class="palette" aria-label="นำทางระหว่างข้อสอบ"></div>
+        <div class="legend"><span><i class="dot answered"></i> ตอบแล้ว</span><span><i class="dot"></i> ยังไม่ได้ตอบ</span><span>กรอบเข้ม = ข้อปัจจุบัน</span></div>
+        <div class="exam-actions">
+          <button type="button" class="btn secondary" id="prev-btn">← ข้อก่อนหน้า</button>
+          <div class="right-actions">
+            <button type="button" class="btn secondary" id="next-btn">ข้อถัดไป →</button>
+            <button type="button" class="btn primary" id="submit-btn">ส่งแบบทดสอบ</button>
+          </div>
+        </div>
+        <div id="exam-submit-status" class="notice" role="status" aria-live="polite">ยังไม่ได้ส่งคำตอบไปยัง Firebase</div>
+        <div class="notice warning"><strong>สำหรับทดสอบระบบเท่านั้น:</strong> คำตอบจะถูกบันทึกลง Firebase เมื่อระบบยืนยันการส่งสำเร็จเท่านั้น ไม่มีระบบบันทึกอัตโนมัติระหว่างทำข้อสอบ ไม่ตรวจคะแนน และเวลา 90 นาทีนี้ไม่ได้ควบคุมจากเซิร์ฟเวอร์</div>
+      </div>
+
+      <div id="result-view" hidden>
+        <h2 id="result-title" tabindex="-1">สรุปการทดลองส่งแบบทดสอบ</h2>
+        <p class="section-intro" id="result-message">รอการยืนยันการบันทึกจาก Firebase</p>
+        <div class="finished"><div class="tick" aria-hidden="true">✓</div><h3>สิ้นสุดแบบทดสอบตัวอย่าง</h3><p class="mini">ผู้เข้าสอบ: <strong id="result-name"></strong><br>รหัสนักศึกษา: <strong id="result-student-id"></strong></p></div>
+        <div class="result-grid">
+          <div class="result-item"><strong id="result-answered">0/5</strong><span>จำนวนข้อที่ตอบ</span></div>
+          <div class="result-item"><strong id="result-unanswered">5</strong><span>จำนวนข้อที่ยังไม่ได้ตอบ</span></div>
+          <div class="result-item"><strong id="result-time">0 นาที</strong><span>เวลาที่ใช้ในรุ่นทดลอง</span></div>
+          <div class="result-item"><strong>ไม่ตรวจ</strong><span>คะแนน (ไม่มีเฉลยในไฟล์)</span></div>
+        </div>
+        <div class="notice success"><strong>บันทึกแล้ว:</strong> คำตอบตัวอย่าง 5 ข้อถูกส่งและยืนยันรับจาก Firebase แล้ว ผู้สอนสามารถตรวจสอบได้ใน Collection <code>examAttempts</code> แต่ยังไม่ได้ตรวจคะแนน และไม่ได้ใช้เป็นผลสอบจริง</div>
+        <div class="actions"><button type="button" class="btn primary" id="restart-btn">กลับไปหน้าแรก (คำตอบที่ส่งแล้วแก้ไม่ได้)</button></div>
+      </div>
+    </section>
+
+    <aside class="card" aria-label="รายละเอียดการสอบ">
+      <div class="side-eyebrow">EXAMINATION OVERVIEW</div>
+      <h3>รายละเอียดการสอบ</h3>
+      <p class="mini">รายวิชา Industrial Plant Design · สาขาวิศวกรรมการผลิต</p>
+      <div class="facts"><div class="fact"><strong>5</strong><span>ข้อสอบตัวอย่าง (สอบจริง 80 ข้อ)</span></div><div class="fact"><strong>90</strong><span>นาที · นาฬิกาทดลอง</span></div></div>
+      <div class="side-eyebrow">BEFORE YOU BEGIN</div>
+      <h3>ขั้นตอนก่อนเข้าสอบ</h3>
+      <ol><li>กรอกชื่อ นามสกุล และรหัสนักศึกษา</li><li>ตรวจทานและยืนยันข้อมูลให้ถูกต้อง</li><li>อ่านคำชี้แจง ก่อนเข้าสู่หน้าข้อสอบเมื่อระบบพร้อม</li></ol>
+      <div class="notice"><strong>สถานะระบบ:</strong> Prototype v0.4 ตรวจรายชื่อและบันทึกคำตอบตัวอย่าง 5 ข้อลง Firebase เมื่อยืนยันส่ง โดยยังไม่ตรวจคะแนน</div>
+    </aside>
+  </div>
+</main>
+<dialog id="submit-dialog" aria-labelledby="submit-dialog-title" aria-describedby="submit-dialog-detail"><h3 id="submit-dialog-title">ยืนยันการส่งแบบทดสอบตัวอย่าง</h3><p id="submit-dialog-detail"></p><p class="mini">เมื่อระบบยืนยันบันทึกลง Firebase สำเร็จแล้ว จะแก้คำตอบหรือส่งซ้ำไม่ได้ โปรดตรวจทานก่อนยืนยัน</p><div class="actions"><button type="button" class="btn secondary" id="cancel-submit-btn">กลับไปตรวจคำตอบ</button><button type="button" class="btn primary" id="confirm-submit-btn">ยืนยันส่งแบบทดสอบ</button></div></dialog>
+<footer>Industrial Plant Design · Interactive sample 5 questions · Prototype v0.4 · รับคำตอบลง Firestore · ไม่มีการตรวจคะแนน</footer>
+<script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const views = ['form', 'review', 'instructions', 'exam', 'result'];
+    const viewTitles = {form:'form-title', review:'review-title', instructions:'instructions-title', exam:'exam-title', result:'result-title'};
+    const details = {first:'', last:'', id:''};
+    // ข้อสอบตัวอย่างเท่านั้น: ไม่ใส่เฉลย ไม่ให้คะแนน และไม่ใช่ข้อสอบจริง
+    const questions = [
+      { text:'วัตถุประสงค์สำคัญของการออกแบบผังโรงงานที่ดีคือข้อใด?', options:[
+        'ลดการเคลื่อนย้ายวัสดุที่ไม่จำเป็นและสนับสนุนการไหลของงาน',
+        'เพิ่มระยะทางระหว่างสถานีงานทุกจุด',
+        'จัดเครื่องจักรตามลำดับวันที่ซื้อ',
+        'ลดจำนวนทางเดินโดยไม่คำนึงถึงความปลอดภัย'
+      ]},
+      { text:'การจัดผังโรงงานแบบตามผลิตภัณฑ์ (Product Layout) เหมาะกับสถานการณ์ใดมากที่สุด?', options:[
+        'งานผลิตหลายชนิดปริมาณน้อยที่เส้นทางการผลิตต่างกัน',
+        'ผลิตภัณฑ์มีลำดับงานคงที่และผลิตซ้ำในปริมาณมาก',
+        'โครงการก่อสร้างขนาดใหญ่ซึ่งผลิตภัณฑ์เคลื่อนย้ายไม่ได้',
+        'งานบริการที่ไม่มีขั้นตอนการทำงานใดซ้ำกัน'
+      ]},
+      { text:'ลักษณะเด่นของการจัดผังโรงงานแบบตามกระบวนการ (Process Layout) คือข้อใด?', options:[
+        'จัดอุปกรณ์ตามสีหรือยี่ห้อให้เหมือนกัน',
+        'เครื่องจักรทุกชนิดเรียงเป็นสายการผลิตเส้นตรงเพียงสายเดียว',
+        'รวมเครื่องจักรหรือกิจกรรมที่ทำหน้าที่คล้ายกันไว้ในบริเวณเดียวกัน',
+        'ชิ้นงานต้องอยู่นิ่งและให้เครื่องจักรทุกชนิดเคลื่อนที่เข้าหา'
+      ]},
+      { text:'แผนภูมิ From–To Chart ใช้เพื่อวิเคราะห์ข้อมูลใดในการวางผังโรงงาน?', options:[
+        'เวลาพักของพนักงานแต่ละคน',
+        'ราคาซื้อเครื่องจักรย้อนหลังเพียงอย่างเดียว',
+        'จำนวนพนักงานตามอายุงาน',
+        'ปริมาณหรือความถี่การเคลื่อนย้ายวัสดุระหว่างหน่วยงาน'
+      ]},
+      { text:'ในการวางผังแบบ Systematic Layout Planning (SLP) รหัสความสัมพันธ์ “A” หมายถึงข้อใด?', options:[
+        'ควรอยู่ใกล้กันอย่างยิ่ง (Absolutely necessary)',
+        'ไม่จำเป็นต้องใกล้กัน (Unimportant)',
+        'ไม่ควรอยู่ใกล้กัน (Undesirable)',
+        'มีความสำคัญระดับปกติ (Ordinary)'
+      ]}
+    ];
+    // ตัวจับเวลาฝั่งเบราว์เซอร์ใช้สาธิตเท่านั้น (เวลาสอบจริงต้องใช้เซิร์ฟเวอร์)
+    const DEMO_DURATION_MS = 90 * 60 * 1000;
+    let answers = Array(questions.length).fill(null);
+    let current = 0;
+    let startedAt = null;
+    let deadline = null;
+    let ticker = null;
+    let finished = false;
+    let submitting = false;
+    let timeExpired = false;
+    const letters = ['ก', 'ข', 'ค', 'ง'];
+
+    function switchTo(view) {
+      views.forEach(name => $(name + '-view').hidden = name !== view);
+      $('step-1').parentElement.hidden = view === 'exam' || view === 'result';
+      views.slice(0,3).forEach((name,i) => {
+        const el = $('step-' + (i+1));
+        const stepIndex = views.indexOf(view);
+        el.classList.toggle('active', i === stepIndex);
+        el.classList.toggle('done', i < stepIndex);
+        if (i === stepIndex) el.setAttribute('aria-current','step');
+        else el.removeAttribute('aria-current');
+      });
+      $(viewTitles[view]).focus();
+      window.scrollTo({top:0,behavior:'instant'});
+    }
+    function showError(message) {
+      $('form-error').textContent=message;
+      $('form-error').classList.add('show');
+    }
+    $('student-form').addEventListener('submit', event => {
+      event.preventDefault();
+      $('form-error').textContent='';
+      $('form-error').classList.remove('show');
+      const first = $('first-name').value.trim().replace(/\s+/g,' ').replace(/^(?:นาย|นางสาว|นาง)\s*/u,'');
+      const last = $('last-name').value.trim().replace(/\s+/g,' ');
+      const rawId = $('student-id').value.trim().replace(/\s/g,'');
+      const id = /^\d{12}$/.test(rawId) ? rawId.slice(0,11)+'-'+rawId.slice(11) : rawId;
+      if (!first || !last) { showError('กรุณากรอกชื่อและนามสกุลให้ครบถ้วน'); return; }
+      if (!/[\p{L}]/u.test(first) || !/[\p{L}]/u.test(last)) { showError('กรุณาตรวจสอบชื่อและนามสกุลให้ถูกต้อง'); return; }
+      if (!/^\d{11}-\d$/.test(id)) { showError('รหัสนักศึกษาต้องมีตัวเลข 11 หลัก-1 หลัก เช่น 67172310000-0'); return; }
+      $('first-name').value = first;
+      $('student-id').value = id;
+      if (!$('verify').checked) { showError('กรุณาติ๊กช่องยืนยันความถูกต้องของข้อมูล'); return; }
+      Object.assign(details,{first,last,id});
+      $('r-first').textContent=first;
+      $('r-last').textContent=last;
+      $('r-id').textContent=id;
+      switchTo('review');
+    });
+    $('edit-btn').addEventListener('click',()=>switchTo('form'));
+    $('confirm-btn').addEventListener('click',async()=>{
+      const btn=$('confirm-btn');
+      $('review-error').classList.remove('show');
+      btn.disabled=true;
+      btn.textContent='กำลังตรวจสอบกับ Firebase…';
+      $('review-status').textContent='กำลังตรวจสอบสิทธิ์จากรายชื่อส่วนตัว';
+      try {
+        if (typeof window.checkStudentWhitelist !== 'function') {
+          throw new Error('Firebase SDK ยังโหลดไม่สมบูรณ์ กรุณาตรวจสอบอินเทอร์เน็ตหรือรีเฟรชหน้า');
+        }
+        await window.checkStudentWhitelist({...details});
+        $('summary-name').textContent=details.first+' '+details.last;
+        $('summary-id').textContent=details.id;
+        $('review-status').textContent='ผ่านการตรวจสอบสิทธิ์แล้ว';
+        switchTo('instructions');
+      } catch(error) {
+        const code=error?.code || '';
+        let msg='ไม่ผ่านการตรวจสอบสิทธิ์ หรือระบบยังไม่ได้ตั้งค่า กรุณาตรวจชื่อและรหัส แล้วแจ้งผู้คุมสอบ';
+        if(code==='auth/operation-not-allowed') msg='ผู้สอนยังไม่ได้เปิด Anonymous Sign-in ใน Firebase Authentication';
+        else if(code==='auth/unauthorized-domain') msg='โดเมน GitHub Pages ยังไม่ได้รับอนุญาตใน Firebase Authentication';
+        else if(code==='already-verified-different-id') msg='เบราว์เซอร์นี้เคยตรวจสิทธิ์โดยใช้ข้อมูลผู้อื่น กรุณาติดต่อผู้คุมสอบ';
+        else if(code==='auth/network-request-failed' || code==='unavailable') msg='เชื่อมต่อ Firebase ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่';
+        else if(code==='permission-denied') msg='ตรวจสอบสิทธิ์ไม่ผ่าน โปรดตรวจข้อมูลตามทะเบียนเรียน หรือแจ้งผู้คุมสอบให้ตรวจสอบการนำเข้ารายชื่อ/กฎ Firebase';
+        else if(error?.message && !code) msg=error.message;
+        $('review-error').textContent=msg;
+        $('review-error').classList.add('show');
+        $('review-status').textContent='ยังไม่อนุญาตให้เริ่มแบบทดสอบ';
+      } finally {
+        btn.disabled=false;
+        btn.textContent='ตรวจสอบสิทธิ์และอ่านคำชี้แจง →';
+      }
+    });
+    $('review-again-btn').addEventListener('click',()=>switchTo('review'));
+
+    function answeredCount() { return answers.filter(a=>a!==null).length; }
+    function updateStatus() {
+      const n=answeredCount();
+      $('exam-progress').value=n;
+      $('answered-count').textContent=`ตอบแล้ว ${n} จาก ${questions.length} ข้อ · ยังไม่ตอบ ${questions.length-n} ข้อ`;
+      [...$('question-palette').children].forEach((btn,i)=>{
+        btn.classList.toggle('answered',answers[i]!==null);
+        btn.classList.toggle('current',i===current);
+        if (i===current) btn.setAttribute('aria-current','step');
+        else btn.removeAttribute('aria-current');
+        btn.setAttribute('aria-label',`ข้อที่ ${i+1} ${answers[i]!==null ? 'ตอบแล้ว' : 'ยังไม่ตอบ'}`);
+      });
+    }
+    function renderQuestion() {
+      $('question-number').textContent=`ข้อที่ ${current+1} จาก ${questions.length}`;
+      $('question-text').textContent=questions[current].text;
+      $('answer-options').replaceChildren();
+      questions[current].options.forEach((option,i)=>{
+        const label=document.createElement('label');
+        label.className='option'+(answers[current]===i?' selected':'');
+        const input=document.createElement('input');
+        input.type='radio'; input.name='question-answer'; input.value=String(i);
+        input.checked=answers[current]===i;
+        input.disabled=timeExpired || submitting;
+        const text=document.createElement('span');
+        text.textContent=`${letters[i]}. ${option}`;
+        label.append(input,text);
+        input.addEventListener('change',()=>{
+          if (timeExpired || submitting || finished) return;
+          answers[current]=i;
+          [...$('answer-options').children].forEach((node,j)=>node.classList.toggle('selected',i===j));
+          updateStatus();
+        });
+        $('answer-options').append(label);
+      });
+      $('prev-btn').disabled=current===0;
+      $('next-btn').disabled=current===questions.length-1;
+      updateStatus();
+    }
+    function toQuestion(index) {
+      if (index<0 || index>=questions.length || finished || submitting) return;
+      current=index;
+      renderQuestion();
+    }
+    questions.forEach((q,i)=>{
+      const btn=document.createElement('button');
+      btn.type='button'; btn.className='qchip'; btn.textContent=String(i+1);
+      btn.addEventListener('click',()=>toQuestion(i));
+      $('question-palette').append(btn);
+    });
+    $('prev-btn').addEventListener('click',()=>toQuestion(current-1));
+    $('next-btn').addEventListener('click',()=>toQuestion(current+1));
+
+    function formatTime(ms) {
+      const sec=Math.max(0,Math.ceil(ms/1000));
+      const h=Math.floor(sec/3600);
+      const m=Math.floor((sec%3600)/60);
+      const s=sec%60;
+      return [h,m,s].map(n=>String(n).padStart(2,'0')).join(':');
+    }
+    function tick() {
+      if (finished || deadline===null) return;
+      const remaining=deadline-Date.now();
+      $('timer').textContent=formatTime(remaining);
+      $('timer').classList.toggle('danger',remaining<=5*60*1000);
+      if (remaining<=0 && !timeExpired) finishExam(true);
+    }
+    $('start-demo-btn').addEventListener('click',()=>{
+      if (startedAt!==null) return;
+      if ($('review-status').textContent!=='ผ่านการตรวจสอบสิทธิ์แล้ว') return;
+      // Demo only: one submission per student ID is enforced AT WRITE TIME
+      // by Firestore create-only rules. There is no server-side start lock.
+      answers=Array(questions.length).fill(null);
+      current=0; finished=false; timeExpired=false;
+      startedAt=Date.now(); deadline=startedAt+DEMO_DURATION_MS;
+      switchTo('exam');
+      renderQuestion();
+      tick();
+      ticker=window.setInterval(tick,1000);
+    });
+    $('submit-btn').addEventListener('click',()=>{
+      const n=answeredCount();
+      $('submit-dialog-detail').textContent=`ตอบแล้ว ${n} จาก ${questions.length} ข้อ เหลือ ${questions.length-n} ข้อที่ยังไม่ได้ตอบ ต้องการสิ้นสุดแบบทดสอบตัวอย่างหรือไม่?`;
+      $('submit-dialog').showModal();
+      $('cancel-submit-btn').focus();
+    });
+    $('cancel-submit-btn').addEventListener('click',()=>$('submit-dialog').close());
+    $('confirm-submit-btn').addEventListener('click',()=>{
+      $('submit-dialog').close();
+      finishExam(false);
+    });
+    async function finishExam(timedOut) {
+      if (finished || submitting || startedAt===null) return;
+      if (timedOut) {
+        timeExpired=true;
+        if (ticker!==null) { window.clearInterval(ticker); ticker=null; }
+        $('timer').textContent='00:00:00';
+      }
+      submitting=true;
+      if ($('submit-dialog').open) $('submit-dialog').close();
+      const n=answeredCount();
+      const elapsedMs=Math.min(DEMO_DURATION_MS, Math.max(0,Date.now()-startedAt));
+      const totalSec=Math.floor(elapsedMs/1000);
+      const submissionAnswers=answers.slice();
+      $('submit-btn').disabled=true;
+      $('exam-submit-status').textContent='กำลังส่งคำตอบไปยัง Firebase… กรุณาอย่าปิดหน้า';
+      $('confirm-submit-btn').disabled=true;
+      renderQuestion();
+      try {
+        if (typeof window.saveDemoExamSubmission !== 'function') throw new Error('ส่วนเชื่อมต่อ Firebase ยังไม่พร้อม กรุณาโหลดหน้าใหม่');
+        await window.saveDemoExamSubmission({
+          first:details.first, last:details.last, id:details.id,
+          answers:submissionAnswers, elapsedSeconds:totalSec
+        });
+        finished=true;
+        if (ticker!==null) { window.clearInterval(ticker); ticker=null; }
+        $('result-message').textContent=(timedOut || timeExpired)?'ระบบได้รับคำตอบตัวอย่างหลังหมดเวลาทดลองแล้ว':'Firebase ยืนยันรับคำตอบตัวอย่างทั้ง 5 ข้อเรียบร้อยแล้ว';
+        $('result-name').textContent=details.first+' '+details.last;
+        $('result-student-id').textContent=details.id;
+        $('result-answered').textContent=`${n}/${questions.length}`;
+        $('result-unanswered').textContent=String(questions.length-n);
+        $('result-time').textContent=`${Math.floor(totalSec/60)} นาที ${totalSec%60} วินาที`;
+        switchTo('result');
+      } catch(error) {
+        const code=error?.code || '';
+        let message='ยังไม่สามารถยืนยันการบันทึกคำตอบได้ โปรดตรวจอินเทอร์เน็ตและลองส่งอีกครั้ง';
+        if (code==='permission-denied') message='Firebase ปฏิเสธการส่ง: อาจเคยส่งแล้ว หรือ Security Rules รุ่นบันทึกข้อสอบยังไม่ได้ Publish';
+        else if (code==='submission/already-submitted') message='รหัสนักศึกษานี้เคยส่งคำตอบไปแล้ว จึงไม่สามารถส่งซ้ำได้';
+        else if (error?.message) message=error.message;
+        $('exam-submit-status').textContent=message+' — ห้ามออกจากหน้า หากยังไม่ได้รับคำยืนยัน';
+        if (timeExpired) {
+          $('submit-btn').textContent='ลองส่งคำตอบอีกครั้ง';
+        }
+        renderQuestion();
+      } finally {
+        submitting=false;
+        $('submit-btn').disabled=false;
+        $('confirm-submit-btn').disabled=false;
+        renderQuestion();
+      }
+    }
+    $('restart-btn').addEventListener('click',()=>{
+      if (ticker!==null) window.clearInterval(ticker);
+      startedAt=null; deadline=null; ticker=null; finished=false; submitting=false; timeExpired=false;
+      answers=Array(questions.length).fill(null);
+      $('first-name').value=''; $('last-name').value=''; $('student-id').value=''; $('verify').checked=false;
+      Object.assign(details,{first:'',last:'',id:''});
+      switchTo('form');
+    });
+  })();
+</script>
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+  import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+  import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+  // Firebase Web configuration is public by design. It is NOT a private access key.
+  const config = {
+    apiKey: 'AIzaSyD1zVk16tNtAQBlJ2chhWjQAE6aYdRp5B8',
+    authDomain: 'midterm-ipd.firebaseapp.com',
+    projectId: 'midterm-ipd',
+    storageBucket: 'midterm-ipd.firebasestorage.app',
+    messagingSenderId: '92001237900',
+    appId: '1:92001237900:web:15774453f5d9c43ff9b4a9'
+  };
+  const app = initializeApp(config);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const EXAM_ID = 'ipd-midterm-whitelist-pilot';
+  const PILOT_EXAM_ID = 'ipd-midterm-pilot-5';
+  const attemptRef = studentId => doc(db,'examAttempts',PILOT_EXAM_ID+'_'+studentId);
+
+  window.checkStudentWhitelist = async ({first, last, id}) => {
+    // Anonymous Firebase account links this browser's eligibility result to a UID.
+    // It does not prove physical identity. Google login is not required in this prototype.
+    let user = auth.currentUser;
+    if (!user || !user.isAnonymous) {
+      user = (await signInAnonymously(auth)).user;
+    }
+    const reference = doc(db,'eligibilityChecks',user.uid);
+    const prior = await getDoc(reference);
+    if (prior.exists()) {
+      const value = prior.data();
+      if (value.examId === EXAM_ID && value.studentId === id &&
+          value.firstName === first && value.lastName === last) return;
+      const error = new Error('The anonymous browser session was already used');
+      error.code = 'already-verified-different-id';
+      throw error;
+    }
+    // The Security Rules, not this public code, validate the private roster record.
+    await setDoc(reference, {
+      uid:user.uid, studentId:id, firstName:first, lastName:last,
+      examId:EXAM_ID, verifiedAt:serverTimestamp()
+    });
+  };
+
+  window.saveDemoExamSubmission = async ({first,last,id,answers,elapsedSeconds}) => {
+    const user=auth.currentUser;
+    if (!user?.isAnonymous) throw new Error('เซสชันนักศึกษาไม่ถูกต้อง กรุณาติดต่อผู้คุมสอบ');
+    if (!Array.isArray(answers) || answers.length!==5) throw new Error('ข้อมูลคำตอบไม่ครบตามรูปแบบ');
+    const ref=attemptRef(id);
+    // Write once. Firestore classifies an existing document as update,
+    // and the deployed rules deny all updates, even with setDoc().
+    await setDoc(ref, {
+      examId:PILOT_EXAM_ID, studentId:id, firstName:first, lastName:last,
+      uid:user.uid, answers, status:'submitted',
+      clientElapsedSeconds:Math.max(0,Math.min(5400,Math.floor(elapsedSeconds))),
+      submittedAt:serverTimestamp(), version:'v0.4-pilot'
+    });
+  };
+</script>
+</body>
+</html>
