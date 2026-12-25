@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<title>จัดการรายชื่อผู้มีสิทธิ์สอบ | Industrial Plant Design</title>
+<style>
+:root{--teal:#087f84;--navy:#193852;--muted:#66808c;--line:#d7e5e8;--bg:#f3f8f9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font:16px/1.65 system-ui,Tahoma,sans-serif}header{padding:26px max(20px,calc((100vw - 1000px)/2));color:#fff;background:linear-gradient(105deg,#087f84,#164768)}header strong{font-size:23px}header small{display:block;font-size:13px;opacity:.85}main{max-width:1000px;margin:34px auto 70px;padding:0 20px}h1{font-size:clamp(25px,4vw,34px);margin:0 0 5px}h2{font-size:20px;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 22px}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.9fr);gap:18px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:27px;box-shadow:0 10px 32px #26495a0b}.hint{font-size:13px;color:var(--muted);margin:4px 0 17px}.notice{padding:13px 16px;background:#eff8f9;border:1px solid #cee4e7;border-radius:12px;margin:17px 0;font-size:14px}.warning{background:#fff8e8;border-color:#e8d9a8;color:#7b581c}.error{background:#fff0f0;border-color:#f3c2ca;color:#9b263c}.success{background:#ebf9f1;border-color:#bde3cf;color:#196e47}button{border:0;background:var(--teal);color:#fff;border-radius:11px;padding:11px 16px;min-height:46px;font:700 15px system-ui,Tahoma,sans-serif;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}.outline{background:#e8f1f4;color:var(--navy)}label{font-weight:700;display:block;margin:11px 0 6px}input[type=file]{width:100%;border:1px dashed #9fc3ca;padding:16px;border-radius:11px;background:#f8fbfc}input:focus-visible,button:focus-visible{outline:3px solid #86cbd0;outline-offset:2px}.status{font-weight:700}ol{padding-left:22px}li{margin-bottom:13px}code{font:13px ui-monospace,Consolas,monospace;background:#e9f1f4;padding:2px 5px;border-radius:4px}progress{width:100%;height:10px;accent-color:var(--teal)}[hidden]{display:none!important}@media(max-width:750px){.grid{grid-template-columns:1fr}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header><strong>🏭 INDUSTRIAL PLANT DESIGN</strong><small>Teacher Admin · นำเข้ารายชื่อผู้มีสิทธิ์สอบ (เฉพาะผู้สอน)</small></header>
+<main>
+<h1>จัดการบัญชีรายชื่อผู้มีสิทธิ์สอบ</h1>
+<p class="sub">ระบบทดสอบ Whitelist v0.3 · ใช้ Firebase Authentication (Google) และ Firestore · ข้อมูลรายชื่อไม่ฝังอยู่ในเว็บไซต์</p>
+<div class="grid">
+<section class="card" aria-label="นำเข้ารายชื่อ">
+<h2>1. เข้าสู่ระบบบัญชีผู้สอน</h2>
+<p class="hint">บัญชีต้องมีเอกสาร <code>teachers/{Firebase UID}</code> และ <code>role = teacher</code> อยู่แล้ว</p>
+<div id="user-state" class="notice status" role="status" aria-live="polite">กำลังตรวจสอบบัญชีผู้ใช้…</div>
+<button id="login" type="button">เข้าสู่ระบบด้วย Google</button>
+<button id="logout" class="outline" type="button" hidden>ออกจากระบบ</button>
+<div id="import-area" hidden>
+<hr style="border:0;border-top:1px solid var(--line);margin:25px 0">
+<h2>2. เลือกไฟล์รายชื่อ CSV ส่วนตัว</h2>
+<p class="hint">ใช้ไฟล์ <code>student-whitelist-PRIVATE-23.csv</code> ที่ได้รับจากอาจารย์เท่านั้น ห้ามอัปโหลด CSV ไป GitHub และต้องตรวจสอบว่าเป็นข้อมูลรายชื่อที่ถูกต้อง</p>
+<label for="csv-file">เลือกไฟล์ .csv จากคอมพิวเตอร์</label>
+<input id="csv-file" type="file" accept=".csv,text/csv">
+<div id="file-info" class="notice" aria-live="polite">ยังไม่ได้เลือกไฟล์</div>
+<button id="import" type="button" disabled>นำเข้ารายชื่อใน Firestore</button>
+<div id="progress-area" hidden><progress id="progress" value="0" max="23"></progress><p id="progress-label" class="hint"></p></div>
+</div>
+<div id="error" class="notice error" hidden role="alert"></div>
+</section>
+<aside class="card">
+<h2>หลักความปลอดภัย</h2>
+<ol>
+<li>ผู้สอนลงชื่อเข้าใช้ด้วย Google และต้องได้รับสิทธิ์ <code>teacher</code> จาก Firestore Rules</li>
+<li>ไฟล์ CSV อ่านเฉพาะในเบราว์เซอร์ ข้อมูลจะถูกส่งไป Firestore เมื่อกดนำเข้า</li>
+<li>จัดเก็บที่ <code>allowedStudents/{studentId}</code> และตั้งค่า <code>active: true</code></li>
+<li>นักศึกษาไม่สามารถเปิดอ่านหรือค้นรายชื่อทั้งชั้นด้วย Firestore Rules</li>
+</ol>
+<div class="notice warning"><strong>คำเตือน:</strong> การเข้าถึง URL นี้ไม่ถือเป็นสิทธิ์ผู้สอน ความปลอดภัยขึ้นอยู่กับ Google Authentication และ Firestore Rules ที่เผยแพร่จริง</div>
+<div class="notice">ชุดข้อมูลเริ่มต้น: <strong>23 คน</strong> · อัปโหลดจากไฟล์ในเครื่องเท่านั้น · ไม่มี Service Account Key ใน HTML</div>
+</aside>
+</div>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getFirestore,doc,getDoc,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+const config={
+ apiKey:'AIzaSyD1zVk16tNtAQBlJ2chhWjQAE6aYdRp5B8',
+ authDomain:'midterm-ipd.firebaseapp.com',
+ projectId:'midterm-ipd',storageBucket:'midterm-ipd.firebasestorage.app',
+ messagingSenderId:'92001237900',appId:'1:92001237900:web:15774453f5d9c43ff9b4a9'
+};
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let authorized=false,roster=[];
+const err=message=>{$('error').textContent=message;$('error').hidden=false;};
+const clearErr=()=>{$('error').hidden=true;$('error').textContent='';};
+function setStatus(text){$('user-state').textContent=text;}
+function parseCsv(source){
+ // Handles UTF-8 BOM, CRLF, quoted CSV fields, escaped double quotes.
+ const text=source.replace(/^\uFEFF/,'');
+ const result=[];let row=[],part='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(c==='"'){
+    if(quoted && text[i+1]==='"'){part+='"';i++;}
+    else quoted=!quoted;
+  }else if(c===','&&!quoted){row.push(part);part='';}
+  else if((c==='\n'||c==='\r')&&!quoted){
+   if(c==='\r'&&text[i+1]==='\n')i++;
+   row.push(part);if(row.some(x=>x.trim()!==''))result.push(row);
+   row=[];part='';
+  }else part+=c;
+ }
+ if(quoted)throw new Error('รูปแบบ CSV ไม่ถูกต้อง: เครื่องหมายคำพูดไม่ครบ');
+ row.push(part);if(row.some(x=>x.trim()!==''))result.push(row);
+ return result;
+}
+function normalize(value){return String(value||'').trim().replace(/\s+/gu,' ');}
+function validate(text){
+ const parsed=parseCsv(text);const head=parsed.shift();
+ if(!head||head.map(normalize).join(',')!=='studentId,firstName,lastName')throw new Error('หัวตารางต้องเป็น studentId,firstName,lastName');
+ const output=[],seen=new Set();
+ parsed.forEach((r,i)=>{
+  if(r.length!==3)throw new Error(`แถวข้อมูลที่ ${i+2} ต้องมี 3 คอลัมน์`);
+  const [studentId,firstName,lastName]=r.map(normalize);
+  if(!/^\d{11}-\d$/.test(studentId))throw new Error(`รหัสนักศึกษาไม่ถูกต้องที่แถว ${i+2}`);
+  if(!firstName||!lastName||firstName.length>60||lastName.length>60)throw new Error(`ชื่อหรือนามสกุลไม่ถูกต้องที่แถว ${i+2}`);
+  if(seen.has(studentId))throw new Error(`พบรหัสนักศึกษาซ้ำที่แถว ${i+2}`);
+  seen.add(studentId);output.push({studentId,firstName,lastName,active:true});
+ });
+ if(output.length!==23)throw new Error(`ชุดข้อมูลนี้ต้องมี 23 คน แต่ไฟล์มี ${output.length} คน โปรดตรวจสอบก่อนนำเข้า`);
+ return output;
+}
+async function detectTeacher(user){
+ authorized=false;roster=[];$('import-area').hidden=true;$('import').disabled=true;
+ $('logout').hidden=!user;$('login').hidden=!!user;
+ if(!user){setStatus('ยังไม่ได้เข้าสู่ระบบผู้สอน');return;}
+ try{
+  const snap=await getDoc(doc(db,'teachers',user.uid));
+  if(!snap.exists()||snap.data().role!=='teacher'){
+   setStatus('บัญชีนี้ไม่มีสิทธิ์ผู้สอน ห้ามนำเข้าข้อมูล');return;
+  }
+  authorized=true;setStatus('ยืนยันสิทธิ์ผู้สอนสำเร็จ · พร้อมนำเข้ารายชื่อ');
+  $('import-area').hidden=false;
+ }catch(e){setStatus('ยังตรวจสอบสิทธิ์ผู้สอนไม่ได้');err(`ตรวจสอบสิทธิ์ไม่ได้ (${e.code||'unknown'}) กรุณาตรวจ Firestore Rules`);}
+}
+$('login').addEventListener('click',async()=>{
+ clearErr();$('login').disabled=true;
+ try{await signInWithPopup(auth,new GoogleAuthProvider());}
+ catch(e){err(`เข้าสู่ระบบไม่สำเร็จ (${e.code||'unknown'})`);}
+ finally{$('login').disabled=false;}
+});
+$('logout').addEventListener('click',async()=>{
+ clearErr();await signOut(auth);
+});
+onAuthStateChanged(auth,detectTeacher);
+$('csv-file').addEventListener('change',async e=>{
+ roster=[];$('import').disabled=true;clearErr();
+ const file=e.target.files?.[0];
+ if(!file){$('file-info').textContent='ยังไม่ได้เลือกไฟล์';return;}
+ try{
+  if(file.size>100000)throw new Error('ไฟล์ใหญ่เกินขนาดที่อนุญาตสำหรับบัญชีรายชื่อ 23 คน');
+  roster=validate(await file.text());
+  $('file-info').textContent=`ตรวจสอบรูปแบบเรียบร้อย: ${roster.length} คน · ไม่พบรหัสซ้ำ · พร้อมนำเข้า`;
+  $('import').disabled=!authorized;
+ }catch(error){err(error.message);$('file-info').textContent='ไม่สามารถใช้ไฟล์นี้ได้';}
+});
+$('import').addEventListener('click',async()=>{
+ if(!authorized||roster.length!==23)return;
+ clearErr();$('import').disabled=true;$('csv-file').disabled=true;
+ $('progress-area').hidden=false;$('progress').value=0;$('progress-label').textContent='กำลังนำเข้ารายชื่อ…';
+ try{
+  // Small batches keep the cross-document rule lookups within Firestore limits.
+  for(let i=0;i<roster.length;i+=5){
+    const batch=writeBatch(db);
+    for(const entry of roster.slice(i,i+5)){
+      batch.set(doc(db,'allowedStudents',entry.studentId),{...entry,updatedAt:serverTimestamp()});
+    }
+    await batch.commit();
+    $('progress').value=Math.min(i+5,roster.length);
+    $('progress-label').textContent=`บันทึกแล้ว ${Math.min(i+5,roster.length)} / ${roster.length} คน`;
+  }
+  $('file-info').textContent=`นำเข้าสำเร็จ ${roster.length} คน · สามารถตรวจสอบใน Firestore > allowedStudents`;
+  $('file-info').className='notice success';
+ }catch(error){err(`บันทึกไม่สำเร็จ (${error.code||'unknown'}) โปรดตรวจว่ากฎถูก Publish แล้วและบัญชีผู้สอนถูกต้อง สามารถกดนำเข้าใหม่ได้โดยไม่สร้างเอกสารซ้ำ`);}
+ finally{$('csv-file').disabled=false;$('import').disabled=!authorized;}
+});
+</script>
+</body>
+</html>
