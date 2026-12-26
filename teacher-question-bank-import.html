@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light">
+<title>นำเข้าคลังข้อสอบ 80 ข้อ — Teacher Only | Industrial Plant Design</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Thai",Tahoma,sans-serif;color:#18374a;background:#f0f7f7}*{box-sizing:border-box}body{margin:0;line-height:1.65}header{background:linear-gradient(105deg,#078084,#12334d);color:white;padding:24px max(24px,calc((100vw - 1040px)/2))}h1{margin:0;font-size:clamp(1.2rem,3vw,1.65rem)}h2{font-size:1.15rem;margin:0 0 8px}header p{margin:3px 0;font-size:.9rem}main{max-width:1040px;margin:auto;padding:26px 18px 54px}.card{background:white;border:1px solid #dae8e9;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 4px 20px #153b4c0b}.muted{color:#637883;font-size:.92rem}.warn{background:#fff7e5;border:1px solid #efcf80;border-radius:10px;padding:12px;margin:12px 0}.error{background:#fff0ed;color:#9e3324;border:1px solid #f2c3bb;border-radius:10px;padding:12px;margin:12px 0;white-space:pre-wrap}.ok{background:#e9f7f1;color:#17684d;border:1px solid #b8e8d2;border-radius:10px;padding:12px;margin:12px 0;white-space:pre-wrap}button{cursor:pointer;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;background:#087f84;color:white;min-height:44px}button.secondary{background:#edf4f4;color:#1c4c55;border:1px solid #cbe0e0}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #e0af40;outline-offset:2px}label{font-weight:700;display:block;margin:8px 0}input[type=file]{display:block;padding:14px;border:1px dashed #7aabb2;border-radius:10px;width:100%;max-width:100%;background:#f7fcfc}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}code{background:#e8f1f1;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.pills{display:flex;gap:10px;flex-wrap:wrap}.pill{background:#e9f5f5;padding:7px 10px;border-radius:8px;font-size:.88rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5fafb;border-radius:9px;padding:12px}#progress{font-weight:700}.hide{display:none!important}@media(max-width:650px){.two{grid-template-columns:1fr}.card{padding:16px}}
+</style></head><body>
+<header><h1>INDUSTRIAL PLANT DESIGN · Question Bank Import</h1><p>RMUTI · นำเข้าข้อสอบกลางภาค 80 ข้อ (เฉพาะผู้สอน)</p></header>
+<main>
+<section class="card"><h2>1. ยืนยันสิทธิ์ผู้สอน</h2><p class="muted">เข้าสู่ระบบ Google และตรวจสอบ <code>teachers/{uid}</code> ว่ามี <code>role = teacher</code></p><button id="signIn">เข้าสู่ระบบ Google</button> <button class="secondary" id="signOut">ออกจากระบบ</button><p id="identity" aria-live="polite">กำลังตรวจสอบสถานะผู้ใช้…</p></section>
+<section class="card"><h2>2. ตรวจฐานข้อมูลก่อนนำเข้า</h2><p class="muted">Firestore: <code>examQuestionsPrivate/Q001…Q080</code> และ <code>examDefinitions/ipd-midterm-80</code></p><button id="checkExisting" disabled class="secondary">ตรวจสอบข้อมูลที่มีอยู่</button><p id="dbState" aria-live="polite">ต้องเข้าสู่ระบบผู้สอนก่อน</p></section>
+<section class="card"><h2>3. เลือกข้อสอบ JSON ส่วนตัวจากเครื่องผู้สอน</h2>
+<div class="warn"><b>สำคัญ:</b> อย่าอัปโหลดไฟล์โจทย์หรือเฉลยขึ้น GitHub Public การเลือกไฟล์ในหน้านี้จะอ่านจากเครื่องผู้สอน และส่งผ่าน Firebase Firestore โดยตรงเมื่อกดยืนยันเท่านั้น ระบบจะเก็บเฉลยไว้ใน Collection ที่นักศึกษาไม่มีสิทธิ์อ่าน</div>
+<label for="bankFile">ไฟล์ <code>IPD_Midterm_80_Questions_Private.json</code></label><input id="bankFile" type="file" accept=".json,application/json" disabled>
+<div id="preview" class="hide"><div class="pills" id="counts"></div><p><b>ตัวอย่างข้อแรก:</b></p><pre id="firstQ"></pre><p class="muted" id="fingerprint"></p></div>
+<div id="feedback" role="status" aria-live="polite"></div>
+</section>
+<section class="card"><h2>4. ยืนยันนำเข้า 80 ข้อ</h2>
+<p>ข้อมูลที่บันทึก: คำถาม 80 เอกสาร + ข้อมูลการสอบ 1 เอกสาร เป็นการเขียนแบบ Atomic Batch หากผิดพลาดจะไม่มีการนำเข้าครึ่งชุด</p>
+<label><input id="approve" type="checkbox" disabled> ยืนยันว่าไฟล์เป็นฉบับร่างสำหรับทดสอบ และยังไม่เปิดสอบจริง</label>
+<button id="import" disabled>นำเข้าคลังข้อสอบ 80 ข้อ</button> <button class="secondary" id="verify" disabled>ตรวจสอบหลังนำเข้า</button><p id="progress" aria-live="polite"></p>
+</section>
+<p class="muted">ระบบนี้ใช้เฉพาะในช่วงติดตั้งคลังข้อสอบ ไม่ใช่หน้าสอบนักศึกษา · คงค่า <code>status = not_open</code> และ <code>examPageReady = false</code></p>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getFirestore,doc,getDoc,collection,getDocs,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+const config = {"apiKey": "AIzaSyD1zVk16tNtAQBlJ2chhWjQAE6aYdRp5B8", "authDomain": "midterm-ipd.firebaseapp.com", "projectId": "midterm-ipd", "storageBucket": "midterm-ipd.firebasestorage.app", "messagingSenderId": "92001237900", "appId": "1:92001237900:web:15774453f5d9c43ff9b4a9"};
+const app=initializeApp(config);const auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.getElementById(s);
+const WEEKS=[8,10,14,10,14,12,12],COUNT=80,EXAM='ipd-midterm-80';
+let authorized=false,bank=null,existing=null,busy=false;
+function message(text,bad=false){$('feedback').innerHTML='';const e=document.createElement('div');e.className=bad?'error':'ok';e.textContent=text;$('feedback').append(e)}
+function refreshControls(){const ready=authorized&&!busy;$('bankFile').disabled=!ready;$('checkExisting').disabled=!ready;$('approve').disabled=!ready||!bank||existing!==0;$('import').disabled=!ready||!bank||existing!==0||!$('approve').checked;$('verify').disabled=!ready;}
+function assert(v,s){if(!v)throw Error(s)}
+function validate(raw){
+ assert(raw&&typeof raw==='object'&&raw.examId===EXAM,'examId ต้องเป็น ipd-midterm-80');
+ assert(Array.isArray(raw.questions)&&raw.questions.length===COUNT,'ไฟล์ต้องมีข้อสอบ 80 ข้อ');
+ const used=new Set(),weeks=Array(7).fill(0),clean=[];
+ raw.questions.forEach((q,i)=>{
+  const id='Q'+String(i+1).padStart(3,'0');assert(q.id===id,`รหัสข้อที่ ${i+1} ต้องเป็น ${id}`);
+  assert(!used.has(q.id),`รหัสข้อสอบซ้ำ ${q.id}`);used.add(q.id);
+  assert(Number.isInteger(q.week)&&q.week>=1&&q.week<=7,`สัปดาห์ของ ${id} ไม่ถูกต้อง`);weeks[q.week-1]++;
+  assert(typeof q.question==='string'&&q.question.trim().length>=12&&q.question.length<=3500,`ข้อความคำถาม ${id} ไม่ครบ`);
+  assert(Array.isArray(q.options)&&q.options.length===4,`${id} ต้องมี 4 ตัวเลือก`);
+  const opts=q.options.map((o,j)=>{assert(o.id==='o'+(j+1)&&typeof o.text==='string'&&o.text.trim().length>0,`ตัวเลือก ${id} ไม่ถูกต้อง`);return{id:o.id,text:o.text.trim()}});
+  assert(['o1','o2','o3','o4'].includes(q.correctOptionId),`เฉลย ${id} ไม่ถูกต้อง`);
+  assert(typeof q.explanation==='string'&&q.explanation.length<=6000,`คำอธิบาย ${id} ไม่ถูกต้อง`);
+  clean.push({id,week:q.week,question:q.question.trim(),options:opts,correctOptionId:q.correctOptionId,explanation:q.explanation});
+ });
+ assert(weeks.every((n,i)=>n===WEEKS[i]),'จำนวนข้อรายสัปดาห์ไม่ตรง Blueprint');
+ return{questions:clean,weeks};
+}
+async function checkUser(user){
+ authorized=false;existing=null;bank=null;$('bankFile').value='';$('preview').classList.add('hide');$('approve').checked=false;
+ if(!user){$('identity').textContent='ยังไม่ได้เข้าสู่ระบบ';$('dbState').textContent='ต้องเข้าสู่ระบบก่อน';refreshControls();return;}
+ try{
+  const data=await user.getIdTokenResult(),isGoogle=data.signInProvider==='google.com'&&user.emailVerified;
+  assert(isGoogle,'ต้องใช้ Google Account ที่ยืนยันอีเมลแล้ว');
+  const t=await getDoc(doc(db,'teachers',user.uid));assert(t.exists()&&t.data().role==='teacher','บัญชีนี้ไม่มีสิทธิ์ผู้สอน');
+  authorized=true;$('identity').textContent='ยืนยันผู้สอนสำเร็จ: '+(user.email||'Google account');refreshControls();await checkDatabase();
+ }catch(e){$('identity').textContent='ไม่ผ่านสิทธิ์: '+e.message;refreshControls();}
+}
+async function checkDatabase(){
+ if(!authorized)return;
+ try{
+  const [status,docs,definition]=await Promise.all([
+   getDoc(doc(db,'publicExamStatus','current')),
+   getDocs(collection(db,'examQuestionsPrivate')),
+   getDoc(doc(db,'examDefinitions',EXAM))
+  ]);
+  assert(status.exists(),'ไม่พบ publicExamStatus/current');
+  const d=status.data();assert(d.examId===EXAM&&d.status==='not_open'&&d.examPageReady===false&&d.serverControlsEnabled===false,'ระบบยังไม่อยู่ในสถานะปิดสอบที่ปลอดภัย');
+  existing=docs.size;
+  $('dbState').textContent=`พบข้อสอบ ${existing} เอกสาร; ข้อมูลการสอบ ${definition.exists()?'มีแล้ว':'ยังไม่มี'} — ${existing===0&&!definition.exists()?'พร้อมนำเข้าชุดใหม่':'ไม่อนุญาตให้นำเข้าซ้ำ'}`;
+  if(definition.exists())existing=Math.max(1,existing);
+ }catch(e){existing=null;$('dbState').textContent='ตรวจสอบฐานข้อมูลไม่ได้: '+e.message;}
+ refreshControls();
+}
+$('signIn').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){message('เข้าสู่ระบบไม่ได้: '+e.message,true)}};
+$('signOut').onclick=()=>signOut(auth).catch(e=>message(e.message,true));
+onAuthStateChanged(auth,checkUser);
+$('checkExisting').onclick=checkDatabase;
+$('approve').onchange=refreshControls;
+$('bankFile').onchange=async()=>{
+ bank=null;$('approve').checked=false;$('preview').classList.add('hide');const file=$('bankFile').files?.[0];
+ if(!file){refreshControls();return}
+ try{
+  assert(file.size<2*1024*1024,'ไฟล์มีขนาดใหญ่เกิน 2 MB');
+  const buffer=await file.arrayBuffer();const text=new TextDecoder('utf-8').decode(buffer),raw=JSON.parse(text),v=validate(raw);
+  const digest=await crypto.subtle.digest('SHA-256',buffer),hex=Array.from(new Uint8Array(digest)).map(n=>n.toString(16).padStart(2,'0')).join('');
+  bank={...v,hash:hex};$('counts').innerHTML='';v.weeks.forEach((count,i)=>{const span=document.createElement('span');span.className='pill';span.textContent=`สัปดาห์ ${i+1}: ${count} ข้อ`;$('counts').append(span)});
+  $('firstQ').textContent=`${v.questions[0].id}: ${v.questions[0].question}\n`+v.questions[0].options.map(x=>`${x.id}: ${x.text}`).join('\n');
+  $('fingerprint').textContent='SHA-256: '+hex;$('preview').classList.remove('hide');message('ตรวจสอบไฟล์ผ่าน: 80 ข้อ / 7 สัปดาห์ (ยังไม่บันทึกลง Firebase)');
+ }catch(e){message('ไฟล์ไม่ผ่านการตรวจสอบ: '+e.message,true)}
+ refreshControls();
+};
+$('import').onclick=async()=>{
+ if(!authorized||!bank||existing!==0||!$('approve').checked||busy)return;
+ if(!confirm('ยืนยันนำเข้าโจทย์และเฉลย 80 ข้อใน Firestore ส่วนตัว โดยยังคงปิดสอบอยู่?'))return;
+ busy=true;refreshControls();$('progress').textContent='กำลังบันทึก 81 เอกสาร…';
+ try{
+  const batch=writeBatch(db);
+  bank.questions.forEach(q=>batch.set(doc(db,'examQuestionsPrivate',q.id),{...q,updatedAt:serverTimestamp()}));
+  batch.set(doc(db,'examDefinitions',EXAM),{examId:EXAM,questionCount:80,durationMinutes:90,maxScore:80,keyRevision:1,locked:false,reviewStatus:'pending_review',importedBy:auth.currentUser.uid,updatedBy:auth.currentUser.uid,importedAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  await batch.commit();$('progress').textContent='บันทึกสำเร็จ — กำลังตรวจจำนวนเอกสาร';message('นำเข้าคลังข้อสอบสำเร็จแล้ว');await checkDatabase();
+ }catch(e){$('progress').textContent='ยังไม่ยืนยันการนำเข้า';message('บันทึกไม่สำเร็จ: '+e.message+'\nหากเครือข่ายขาดระหว่างส่ง ให้ใช้ปุ่มตรวจสอบข้อมูล ไม่ควรกดนำเข้าซ้ำทันที',true);}
+ finally{busy=false;refreshControls()}
+};
+$('verify').onclick=checkDatabase;
+</script></body></html>
