@@ -531,7 +531,7 @@
         const scheduleValid = validTimestamp(status.scheduledStartAt) && validTimestamp(status.scheduledEndAt)
           && status.scheduledEndAt.toDate().getTime() > status.scheduledStartAt.toDate().getTime();
         // Readiness flags are teacher-supplied operational checks, NOT a replacement for server security.
-        if (status.examPageReady !== true || status.serverControlsEnabled !== true || !scheduleValid) {
+        if (status.examPageReady !== true || !(status.serverControlsEnabled === true || status.examMode === 'spark_direct') || !scheduleValid) {
           setUI('unavailable', 'ระบบสอบจริงยังไม่ผ่านการยืนยันความพร้อม',
             'ผู้สอนกำลังเตรียมข้อสอบและระบบควบคุมการสอบ', extras);
           return false;
