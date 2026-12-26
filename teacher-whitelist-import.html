@@ -8,13 +8,53 @@
 <title>จัดการรายชื่อผู้มีสิทธิ์สอบ | Industrial Plant Design</title>
 <style>
 :root{--teal:#087f84;--navy:#193852;--muted:#66808c;--line:#d7e5e8;--bg:#f3f8f9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font:16px/1.65 system-ui,Tahoma,sans-serif}header{padding:26px max(20px,calc((100vw - 1000px)/2));color:#fff;background:linear-gradient(105deg,#087f84,#164768)}header strong{font-size:23px}header small{display:block;font-size:13px;opacity:.85}main{max-width:1000px;margin:34px auto 70px;padding:0 20px}h1{font-size:clamp(25px,4vw,34px);margin:0 0 5px}h2{font-size:20px;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 22px}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.9fr);gap:18px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:27px;box-shadow:0 10px 32px #26495a0b}.hint{font-size:13px;color:var(--muted);margin:4px 0 17px}.notice{padding:13px 16px;background:#eff8f9;border:1px solid #cee4e7;border-radius:12px;margin:17px 0;font-size:14px}.warning{background:#fff8e8;border-color:#e8d9a8;color:#7b581c}.error{background:#fff0f0;border-color:#f3c2ca;color:#9b263c}.success{background:#ebf9f1;border-color:#bde3cf;color:#196e47}button{border:0;background:var(--teal);color:#fff;border-radius:11px;padding:11px 16px;min-height:46px;font:700 15px system-ui,Tahoma,sans-serif;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}.outline{background:#e8f1f4;color:var(--navy)}label{font-weight:700;display:block;margin:11px 0 6px}input[type=file]{width:100%;border:1px dashed #9fc3ca;padding:16px;border-radius:11px;background:#f8fbfc}input:focus-visible,button:focus-visible{outline:3px solid #86cbd0;outline-offset:2px}.status{font-weight:700}ol{padding-left:22px}li{margin-bottom:13px}code{font:13px ui-monospace,Consolas,monospace;background:#e9f1f4;padding:2px 5px;border-radius:4px}progress{width:100%;height:10px;accent-color:var(--teal)}[hidden]{display:none!important}@media(max-width:750px){.grid{grid-template-columns:1fr}.card{padding:20px}}
+
+.roster-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.roster-toolbar .actions{display:flex;gap:9px;flex-wrap:wrap}
+.roster-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.statbox{background:#f2f8fa;border:1px solid var(--line);border-radius:12px;padding:12px 15px}
+.statbox b{display:block;font-size:27px;line-height:1.25;font-variant-numeric:tabular-nums}
+.statbox span{display:block;font-size:13px;color:var(--muted)}
+.table-wrap{max-height:490px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.roster-table{width:100%;border-collapse:collapse;min-width:620px;text-align:left;font-size:14px}
+.roster-table th,.roster-table td{padding:10px 12px;border-bottom:1px solid #e3edef}
+.roster-table th{position:sticky;top:0;background:#eaf3f5;z-index:1}
+.roster-table tr:last-child td{border-bottom:0}
+.pill{border-radius:100px;display:inline-block;padding:2px 9px;font-size:12px;font-weight:700}
+.pill.on{background:#e0f5e8;color:#24694c}.pill.off{background:#f3e8e8;color:#96404b}
+#roster-search{width:100%;max-width:440px;border:1px solid #bfd4d9;border-radius:10px;padding:11px;font:inherit;margin:10px 0}
+#roster-panel{margin:0 0 20px}
+#roster-panel .hint{margin-bottom:6px}
+@media(max-width:600px){.roster-stats{grid-template-columns:1fr 1fr}.roster-stats .statbox:last-child{grid-column:1 / -1}.roster-toolbar .actions{width:100%}.roster-toolbar button{flex:1}}
 </style>
 </head>
 <body>
 <header><strong>🏭 INDUSTRIAL PLANT DESIGN</strong><small>Teacher Admin · นำเข้ารายชื่อผู้มีสิทธิ์สอบ (เฉพาะผู้สอน)</small></header>
 <main>
 <h1>จัดการบัญชีรายชื่อผู้มีสิทธิ์สอบ</h1>
-<p class="sub">ระบบทดสอบ Whitelist v0.3 · ใช้ Firebase Authentication (Google) และ Firestore · ข้อมูลรายชื่อไม่ฝังอยู่ในเว็บไซต์</p>
+<p class="sub">Whitelist V2.0.5 · แสดงรายชื่อจริงจาก Firebase · เพิ่มรายชื่อใหม่ได้โดยไม่จำกัดไว้ที่ 23 คน</p>
+<section class="card" id="roster-panel" hidden aria-label="รายชื่อผู้มีสิทธิ์สอบปัจจุบัน">
+ <div class="roster-toolbar">
+  <div><h2>รายชื่อผู้มีสิทธิ์สอบปัจจุบัน (ข้อมูลจริงจาก Firebase)</h2>
+  <p class="hint">แสดงข้อมูลจาก <code>allowedStudents</code> เฉพาะบัญชีผู้สอนที่ผ่านการตรวจสิทธิ์</p></div>
+  <div class="actions">
+   <button type="button" class="outline" id="refresh-roster">↻ โหลดรายชื่อปัจจุบัน</button>
+   <button type="button" class="outline" id="export-roster" disabled>⬇ ส่งออก CSV รายชื่อที่มีสิทธิ์</button>
+  </div>
+ </div>
+ <div id="roster-state" class="notice" role="status" aria-live="polite">กำลังอ่านข้อมูล…</div>
+ <div class="roster-stats">
+  <div class="statbox"><b id="active-count">—</b><span>ผู้มีสิทธิ์สอบ (active)</span></div>
+  <div class="statbox"><b id="inactive-count">—</b><span>รายชื่อที่ไม่เปิดสิทธิ์</span></div>
+  <div class="statbox"><b id="total-count">—</b><span>เอกสารรายชื่อทั้งหมด</span></div>
+ </div>
+ <p id="target-count" class="hint">เป้าหมายในการทดสอบรอบนี้: 30 คน</p>
+ <label for="roster-search">ค้นหาจากรหัสนักศึกษา ชื่อ หรือนามสกุล</label>
+ <input id="roster-search" type="search" placeholder="พิมพ์รหัสนักศึกษา หรือชื่อที่ต้องการค้นหา" autocomplete="off">
+ <div class="table-wrap"><table class="roster-table"><thead><tr><th>ลำดับ</th><th>รหัสนักศึกษา</th><th>ชื่อ–นามสกุล</th><th>สถานะสิทธิ์</th></tr></thead><tbody id="roster-body"><tr><td colspan="4">ยังไม่ได้โหลดรายชื่อ</td></tr></tbody></table></div>
+ <p class="hint" id="roster-filter-count" style="margin-top:8px">แสดงเฉพาะรายชื่อที่ตรงกับการค้นหา</p>
+ <div class="notice warning">หลังเพิ่มรายชื่อใหม่ ต้องกลับไปที่ <strong>Teacher Exam Control</strong> เพื่อสุ่มและบันทึกชุดข้อสอบให้ครบตามจำนวนผู้มีสิทธิ์ใหม่ก่อนเปิดสอบ หากยังมี Session หรือผลสอบทดลองค้างอยู่ ให้สำรองและล้างเฉพาะข้อมูลทดลองผ่าน Dashboard ก่อนสุ่มชุดใหม่</div>
+</section>
 <div class="grid">
 <section class="card" aria-label="นำเข้ารายชื่อ">
 <h2>1. เข้าสู่ระบบบัญชีผู้สอน</h2>
@@ -35,15 +75,15 @@
   <tbody><tr><td style="padding:6px;border:1px solid #d7e5e8"><code>00000000000-0</code></td><td style="padding:6px;border:1px solid #d7e5e8">ชื่อจริงตัวอย่าง</td><td style="padding:6px;border:1px solid #d7e5e8">นามสกุลตัวอย่าง</td></tr></tbody>
  </table>
  </div>
- <p class="hint" style="margin:9px 0 0">คงหัวตารางทั้ง 3 คอลัมน์ไว้ และแทนที่แถวตัวอย่างด้วยข้อมูลจริงให้ครบ <strong>23 คน</strong> (ตามการตั้งค่าหน้านำเข้ารุ่นนี้)</p>
+ <p class="hint" style="margin:9px 0 0">คงหัวตารางทั้ง 3 คอลัมน์ไว้ แล้วกรอก<strong>เฉพาะคนใหม่</strong>ก็ได้ เช่น 7 คน เพื่อเพิ่มจาก 23 เป็น 30 คน ไม่จำเป็นต้องนำเข้ารายชื่อเดิมซ้ำ</p>
 </div>
 <h2 style="margin-top:18px">3. เลือกไฟล์รายชื่อ CSV ส่วนตัว</h2>
-<p class="hint">เลือกไฟล์ CSV ที่กรอกข้อมูลจริงเรียบร้อยแล้วจากเครื่องเท่านั้น ห้ามอัปโหลดรายชื่อจริงไป GitHub</p>
+<p class="hint">นำเข้าเฉพาะคนใหม่จาก CSV ได้ หรือใช้ไฟล์รวม 30 คนก็ได้: ระบบจะข้ามรหัสเดิมที่ชื่อ–นามสกุลตรงกัน ไม่เขียนทับข้อมูลเดิม และหยุดเมื่อพบรหัสเดิมแต่ชื่อไม่ตรงกัน ห้ามอัปโหลดรายชื่อจริงไป GitHub</p>
 <label for="csv-file">เลือกไฟล์ .csv จากคอมพิวเตอร์</label>
 <input id="csv-file" type="file" accept=".csv,text/csv">
 <div id="file-info" class="notice" aria-live="polite">ยังไม่ได้เลือกไฟล์</div>
-<button id="import" type="button" disabled>นำเข้ารายชื่อใน Firestore</button>
-<div id="progress-area" hidden><progress id="progress" value="0" max="23"></progress><p id="progress-label" class="hint"></p></div>
+<button id="import" type="button" disabled>เพิ่มรายชื่อใหม่ลง Firebase (ไม่ทับรายชื่อเดิม)</button>
+<div id="progress-area" hidden><progress id="progress" value="0" max="1"></progress><p id="progress-label" class="hint"></p></div>
 </div>
 <div id="error" class="notice error" hidden role="alert"></div>
 </section>
@@ -56,14 +96,14 @@
 <li>นักศึกษาไม่สามารถเปิดอ่านหรือค้นรายชื่อทั้งชั้นด้วย Firestore Rules</li>
 </ol>
 <div class="notice warning"><strong>คำเตือน:</strong> การเข้าถึง URL นี้ไม่ถือเป็นสิทธิ์ผู้สอน ความปลอดภัยขึ้นอยู่กับ Google Authentication และ Firestore Rules ที่เผยแพร่จริง</div>
-<div class="notice">ชุดข้อมูลเริ่มต้น: <strong>23 คน</strong> · อัปโหลดจากไฟล์ในเครื่องเท่านั้น · ไม่มี Service Account Key ใน HTML</div>
+<div class="notice">จำนวนรายชื่อดึงจาก Firebase ตามจริง · รองรับการเพิ่มจาก 23 เป็น 30 คนหรือมากกว่า · ไม่มี Service Account Key ใน HTML</div>
 </aside>
 </div>
 </main>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,collection,getDocs,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 const config={
  apiKey:'AIzaSyD1zVk16tNtAQBlJ2chhWjQAE6aYdRp5B8',
  authDomain:'midterm-ipd.firebaseapp.com',
@@ -72,7 +112,7 @@ const config={
 };
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
-let authorized=false,roster=[];
+let authorized=false,roster=[],currentRoster=new Map(),listReady=false,examOpen=false,busy=false;
 const TEMPLATE_CSV='\uFEFFstudentId,firstName,lastName\r\n00000000000-0,ชื่อจริงตัวอย่าง,นามสกุลตัวอย่าง\r\n';
 $('download-template').addEventListener('click',()=>{
  const blob=new Blob([TEMPLATE_CSV],{type:'text/csv;charset=utf-8'});
@@ -118,20 +158,105 @@ function validate(text){
   if(seen.has(studentId))throw new Error(`พบรหัสนักศึกษาซ้ำที่แถว ${i+2}`);
   seen.add(studentId);output.push({studentId,firstName,lastName,active:true});
  });
- if(output.length!==23)throw new Error(`ชุดข้อมูลนี้ต้องมี 23 คน แต่ไฟล์มี ${output.length} คน โปรดตรวจสอบก่อนนำเข้า`);
+ if(output.length<1)throw new Error('ไฟล์ยังไม่มีรายชื่อนักศึกษาจริง');
+ if(output.length>500)throw new Error('ไฟล์มีรายชื่อมากกว่า 500 คน โปรดแบ่งไฟล์เป็นชุดย่อย');
  return output;
 }
+function csvCell(value){
+ const s=String(value??'');
+ return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function saveCsv(rows,filename){
+ const text='\uFEFFstudentId,firstName,lastName\r\n'+rows.map(r=>[r.studentId,r.firstName,r.lastName].map(csvCell).join(',')).join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function sortedRoster(){return [...currentRoster.values()].sort((a,b)=>a.studentId.localeCompare(b.studentId));}
+function renderRoster(){
+ const rows=sortedRoster(),active=rows.filter(x=>x.active===true).length,inactive=rows.length-active;
+ $('active-count').textContent=String(active);$('inactive-count').textContent=String(inactive);$('total-count').textContent=String(rows.length);
+ const target=30;
+ $('target-count').textContent=active<target?`เป้าหมายรอบนี้ ${target} คน · ปัจจุบันมีสิทธิ์ ${active} คน · เพิ่มอีก ${target-active} คนเพื่อให้ครบ ${target}`:`ปัจจุบันมีสิทธิ์ ${active} คน · ${active===target?'ครบเป้าหมาย 30 คนแล้ว':'มากกว่าเป้าหมาย 30 คนแล้ว'}`;
+ const key=normalize($('roster-search').value).toLowerCase();
+ const matched=rows.filter(x=>[x.studentId,x.firstName,x.lastName,`${x.firstName} ${x.lastName}`].some(t=>String(t||'').toLowerCase().includes(key)));
+ const body=$('roster-body');body.replaceChildren();
+ if(!matched.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='ไม่พบรายชื่อตามการค้นหา';tr.append(td);body.append(tr)}
+ else matched.forEach((r,i)=>{
+  const tr=document.createElement('tr');
+  const idx=document.createElement('td');idx.textContent=String(i+1);
+  const id=document.createElement('td');id.textContent=r.studentId;
+  const name=document.createElement('td');name.textContent=`${r.firstName} ${r.lastName}`;
+  const state=document.createElement('td'),pill=document.createElement('span');
+  pill.className='pill '+(r.active===true?'on':'off');pill.textContent=r.active===true?'มีสิทธิ์สอบ':'ไม่เปิดสิทธิ์';state.append(pill);
+  tr.append(idx,id,name,state);body.append(tr);
+ });
+ $('roster-filter-count').textContent=`แสดง ${matched.length} จาก ${rows.length} รายชื่อ · ผู้มีสิทธิ์สอบปัจจุบัน ${active} คน`;
+ $('export-roster').disabled=!listReady||!active;
+}
+async function refreshRoster(){
+ if(!authorized)return;
+ listReady=false;$('export-roster').disabled=true;$('import').disabled=true;
+ $('roster-state').textContent='กำลังอ่านรายชื่อผู้มีสิทธิ์สอบจาก Firebase…';
+ try{
+  const [snap,examSnap]=await Promise.all([
+   getDocs(collection(db,'allowedStudents')),
+   getDoc(doc(db,'v2ExamStatus','current'))
+  ]);
+  const map=new Map();
+  snap.forEach(d=>{const v=d.data();map.set(d.id,{studentId:d.id,firstName:String(v.firstName||''),lastName:String(v.lastName||''),active:v.active===true})});
+  currentRoster=map;
+  examOpen=examSnap.exists()&&examSnap.data().status==='open';
+  listReady=true;
+  const num=[...map.values()].filter(x=>x.active).length;
+  $('roster-state').textContent=`โหลดรายชื่อสำเร็จ · ผู้มีสิทธิ์สอบ ${num} คน${examOpen?' · ขณะนี้เปิดสอบอยู่: ปิดรับเข้าสอบก่อนเพิ่มรายชื่อ':''}`;
+  $('roster-state').className=examOpen?'notice warning':'notice success';
+  renderRoster();reconcileFile();
+ }catch(e){listReady=false;currentRoster=new Map();$('roster-state').textContent=`อ่านรายชื่อจาก Firebase ไม่สำเร็จ (${e.code||'unknown'})`;$('roster-state').className='notice error';err('ไม่สามารถตรวจรายชื่อเดิมได้ จึงปิดการนำเข้าเพื่อป้องกันการเขียนทับข้อมูล');}
+}
+function classifyFile(){
+ if(!listReady)throw new Error('กรุณาโหลดรายชื่อปัจจุบันจาก Firebase ก่อน');
+ let skipped=0,inactive=0;const newcomers=[],conflicts=[];
+ for(const r of roster){
+  const old=currentRoster.get(r.studentId);
+  if(!old){newcomers.push(r);continue}
+  if(old.firstName!==r.firstName||old.lastName!==r.lastName){conflicts.push(r.studentId);continue}
+  skipped++;if(!old.active)inactive++;
+ }
+ if(conflicts.length)throw new Error(`พบรหัสเดิมแต่ชื่อไม่ตรงกับ Firebase จำนวน ${conflicts.length} คน (เช่น ${conflicts[0]}) เพื่อป้องกันการทับข้อมูล โปรดตรวจสอบไฟล์ก่อน`);
+ return{newcomers,skipped,inactive};
+}
+function reconcileFile(){
+ $('import').disabled=true;
+ if(!roster.length)return;
+ try{
+  const {newcomers,skipped,inactive}=classifyFile();
+  const active=[...currentRoster.values()].filter(x=>x.active).length;
+  $('file-info').textContent=`ไฟล์ ${roster.length} คน · เพิ่มใหม่ ${newcomers.length} คน · ข้ามรายชื่อเดิม ${skipped} คน${inactive?` (รวม ${inactive} คนที่ปิดสิทธิ์อยู่และจะไม่เปิดสิทธิ์อัตโนมัติ)`:''} · หลังเพิ่มจะมีผู้มีสิทธิ์ประมาณ ${active+newcomers.length} คน`;
+  $('file-info').className='notice';
+  $('import').disabled=!(authorized&&listReady&&!examOpen&&!busy&&newcomers.length>0);
+  if(examOpen){$('file-info').textContent+=' · กรุณาปิดรับผู้เข้าสอบใหม่ก่อนเพิ่มรายชื่อ';$('file-info').className='notice warning';}
+ }catch(e){$('file-info').textContent=e.message;$('file-info').className='notice error';}
+}
+$('refresh-roster').addEventListener('click',()=>{clearErr();refreshRoster()});
+$('roster-search').addEventListener('input',renderRoster);
+$('export-roster').addEventListener('click',()=>{
+ if(!authorized||!listReady)return;
+ saveCsv(sortedRoster().filter(r=>r.active===true),'IPD_Student_Whitelist_CURRENT_ACTIVE_PRIVATE.csv');
+});
 async function detectTeacher(user){
- authorized=false;roster=[];$('import-area').hidden=true;$('import').disabled=true;
+ authorized=false;roster=[];currentRoster=new Map();listReady=false;examOpen=false;
+ $('import-area').hidden=true;$('roster-panel').hidden=true;$('import').disabled=true;
  $('logout').hidden=!user;$('login').hidden=!!user;
  if(!user){setStatus('ยังไม่ได้เข้าสู่ระบบผู้สอน');return;}
  try{
   const snap=await getDoc(doc(db,'teachers',user.uid));
   if(!snap.exists()||snap.data().role!=='teacher'){
-   setStatus('บัญชีนี้ไม่มีสิทธิ์ผู้สอน ห้ามนำเข้าข้อมูล');return;
+   setStatus('บัญชีนี้ไม่มีสิทธิ์ผู้สอน ห้ามดูหรือแก้ไขรายชื่อนักศึกษา');return;
   }
-  authorized=true;setStatus('ยืนยันสิทธิ์ผู้สอนสำเร็จ · พร้อมนำเข้ารายชื่อ');
-  $('import-area').hidden=false;
+  authorized=true;setStatus('ยืนยันสิทธิ์ผู้สอนสำเร็จ · สามารถดูรายชื่อและเพิ่มนักศึกษาใหม่');
+  $('import-area').hidden=false;$('roster-panel').hidden=false;
+  await refreshRoster();
  }catch(e){setStatus('ยังตรวจสอบสิทธิ์ผู้สอนไม่ได้');err(`ตรวจสอบสิทธิ์ไม่ได้ (${e.code||'unknown'}) กรุณาตรวจ Firestore Rules`);}
 }
 $('login').addEventListener('click',async()=>{
@@ -140,40 +265,54 @@ $('login').addEventListener('click',async()=>{
  catch(e){err(`เข้าสู่ระบบไม่สำเร็จ (${e.code||'unknown'})`);}
  finally{$('login').disabled=false;}
 });
-$('logout').addEventListener('click',async()=>{
- clearErr();await signOut(auth);
-});
+$('logout').addEventListener('click',async()=>{clearErr();await signOut(auth);});
 onAuthStateChanged(auth,detectTeacher);
 $('csv-file').addEventListener('change',async e=>{
  roster=[];$('import').disabled=true;clearErr();
  const file=e.target.files?.[0];
  if(!file){$('file-info').textContent='ยังไม่ได้เลือกไฟล์';return;}
  try{
-  if(file.size>100000)throw new Error('ไฟล์ใหญ่เกินขนาดที่อนุญาตสำหรับบัญชีรายชื่อ 23 คน');
+  if(file.size>2000000)throw new Error('ไฟล์มีขนาดเกิน 2 MB โปรดตรวจสอบข้อมูล');
   roster=validate(await file.text());
-  $('file-info').textContent=`ตรวจสอบรูปแบบเรียบร้อย: ${roster.length} คน · ไม่พบรหัสซ้ำ · พร้อมนำเข้า`;
-  $('import').disabled=!authorized;
- }catch(error){err(error.message);$('file-info').textContent='ไม่สามารถใช้ไฟล์นี้ได้';}
+  reconcileFile();
+ }catch(e){roster=[];err(e.message);$('file-info').textContent='ไม่สามารถใช้ไฟล์นี้ได้';$('file-info').className='notice error';}
 });
 $('import').addEventListener('click',async()=>{
- if(!authorized||roster.length!==23)return;
- clearErr();$('import').disabled=true;$('csv-file').disabled=true;
- $('progress-area').hidden=false;$('progress').value=0;$('progress-label').textContent='กำลังนำเข้ารายชื่อ…';
+ if(!authorized||!listReady||examOpen||busy||!roster.length)return;
+ clearErr();busy=true;$('import').disabled=true;$('csv-file').disabled=true;$('refresh-roster').disabled=true;
+ let uploaded=0;
  try{
-  // Small batches keep the cross-document rule lookups within Firestore limits.
-  for(let i=0;i<roster.length;i+=5){
-    const batch=writeBatch(db);
-    for(const entry of roster.slice(i,i+5)){
-      batch.set(doc(db,'allowedStudents',entry.studentId),{...entry,updatedAt:serverTimestamp()});
-    }
-    await batch.commit();
-    $('progress').value=Math.min(i+5,roster.length);
-    $('progress-label').textContent=`บันทึกแล้ว ${Math.min(i+5,roster.length)} / ${roster.length} คน`;
+  // Refresh immediately before the write: avoid using a stale whitelist preview.
+  await refreshRoster();
+  if(examOpen)throw new Error('ขณะนี้เปิดรับผู้เข้าสอบอยู่ กรุณาปิดรับก่อนเพิ่มรายชื่อ');
+  if(!listReady)throw new Error('โหลดรายชื่อปัจจุบันไม่สำเร็จ');
+  const {newcomers,skipped,inactive}=classifyFile();
+  if(!newcomers.length)throw new Error('รายชื่อในไฟล์มีอยู่แล้วทั้งหมด ไม่มีคนใหม่ให้เพิ่ม');
+  const active=[...currentRoster.values()].filter(r=>r.active).length;
+  if(!confirm(`ยืนยันเพิ่มนักศึกษาใหม่ ${newcomers.length} คน จากไฟล์ ${roster.length} คน?\nคงรายชื่อเดิม ${active} คน ไม่เขียนทับ ${skipped} รหัส${inactive?' (มีบางรหัสปิดสิทธิ์อยู่)':''}\nเมื่อสำเร็จจะมีผู้มีสิทธิ์สอบประมาณ ${active+newcomers.length} คน`))return;
+  $('progress-area').hidden=false;$('progress').max=newcomers.length;$('progress').value=0;
+  $('progress-label').textContent=`กำลังเพิ่ม ${newcomers.length} คน…`;
+  // Firestore transaction: check each ID is still absent, then create it.
+  // This prevents even a concurrent teacher upload from silently overwriting an existing student.
+  for(let i=0;i<newcomers.length;i+=5){
+   const chunk=newcomers.slice(i,i+5),refs=chunk.map(x=>doc(db,'allowedStudents',x.studentId));
+   await runTransaction(db,async tx=>{
+    const old=await Promise.all(refs.map(ref=>tx.get(ref)));
+    if(old.some(x=>x.exists()))throw new Error('มีรายชื่อที่ถูกเพิ่มพร้อมกันระหว่างดำเนินการ โปรดโหลดรายชื่อใหม่');
+    chunk.forEach((entry,k)=>tx.set(refs[k],{...entry,updatedAt:serverTimestamp()}));
+   });
+   uploaded+=chunk.length;
+   $('progress').value=uploaded;$('progress-label').textContent=`เพิ่มแล้ว ${uploaded} / ${newcomers.length} คน`;
   }
-  $('file-info').textContent=`นำเข้าสำเร็จ ${roster.length} คน · สามารถตรวจสอบใน Firestore > allowedStudents`;
+  roster=[];$('csv-file').value='';
+  $('file-info').textContent=`เพิ่มสำเร็จ ${uploaded} คน · รายชื่อเดิมยังอยู่ · กรุณากลับไปสุ่มข้อสอบใหม่ใน Teacher Exam Control`;
   $('file-info').className='notice success';
- }catch(error){err(`บันทึกไม่สำเร็จ (${error.code||'unknown'}) โปรดตรวจว่ากฎถูก Publish แล้วและบัญชีผู้สอนถูกต้อง สามารถกดนำเข้าใหม่ได้โดยไม่สร้างเอกสารซ้ำ`);}
- finally{$('csv-file').disabled=false;$('import').disabled=!authorized;}
+ }catch(e){
+  err(`${e.message||'เกิดข้อผิดพลาด'}${uploaded?` · มีรายการบันทึกสำเร็จแล้ว ${uploaded} คน โปรดโหลดรายชื่อใหม่ก่อนลองอีกครั้ง`:''}`);
+ }finally{
+  busy=false;$('csv-file').disabled=false;$('refresh-roster').disabled=false;
+  await refreshRoster();reconcileFile();
+ }
 });
 </script>
 </body>
