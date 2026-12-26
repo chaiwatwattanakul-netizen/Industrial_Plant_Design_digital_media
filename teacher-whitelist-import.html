@@ -24,8 +24,21 @@
 <button id="logout" class="outline" type="button" hidden>ออกจากระบบ</button>
 <div id="import-area" hidden>
 <hr style="border:0;border-top:1px solid var(--line);margin:25px 0">
-<h2>2. เลือกไฟล์รายชื่อ CSV ส่วนตัว</h2>
-<p class="hint">ใช้ไฟล์ <code>student-whitelist-PRIVATE-23.csv</code> ที่ได้รับจากอาจารย์เท่านั้น ห้ามอัปโหลด CSV ไป GitHub และต้องตรวจสอบว่าเป็นข้อมูลรายชื่อที่ถูกต้อง</p>
+<h2>2. เตรียมไฟล์รายชื่อ CSV</h2>
+<p class="hint">ดาวน์โหลดไฟล์แม่แบบเพื่อดูชื่อคอลัมน์และรูปแบบรหัสนักศึกษา ไฟล์มี <strong>1 แถวตัวอย่างที่เป็นข้อมูลสมมติ</strong> ให้ลบหรือแทนที่ด้วยรายชื่อจริงก่อนนำเข้า</p>
+<button id="download-template" class="outline" type="button">⬇ ดาวน์โหลดไฟล์ตัวอย่าง CSV (หัวตาราง + 1 แถว)</button>
+<div class="notice" aria-label="ตัวอย่างโครงสร้างไฟล์ CSV">
+ <strong>โครงสร้างไฟล์ CSV</strong>
+ <div style="overflow-x:auto;margin-top:8px">
+ <table style="border-collapse:collapse;width:100%;font-size:13px;min-width:420px;text-align:left">
+  <thead><tr><th style="padding:6px;border:1px solid #d7e5e8">studentId</th><th style="padding:6px;border:1px solid #d7e5e8">firstName</th><th style="padding:6px;border:1px solid #d7e5e8">lastName</th></tr></thead>
+  <tbody><tr><td style="padding:6px;border:1px solid #d7e5e8"><code>00000000000-0</code></td><td style="padding:6px;border:1px solid #d7e5e8">ชื่อจริงตัวอย่าง</td><td style="padding:6px;border:1px solid #d7e5e8">นามสกุลตัวอย่าง</td></tr></tbody>
+ </table>
+ </div>
+ <p class="hint" style="margin:9px 0 0">คงหัวตารางทั้ง 3 คอลัมน์ไว้ และแทนที่แถวตัวอย่างด้วยข้อมูลจริงให้ครบ <strong>23 คน</strong> (ตามการตั้งค่าหน้านำเข้ารุ่นนี้)</p>
+</div>
+<h2 style="margin-top:18px">3. เลือกไฟล์รายชื่อ CSV ส่วนตัว</h2>
+<p class="hint">เลือกไฟล์ CSV ที่กรอกข้อมูลจริงเรียบร้อยแล้วจากเครื่องเท่านั้น ห้ามอัปโหลดรายชื่อจริงไป GitHub</p>
 <label for="csv-file">เลือกไฟล์ .csv จากคอมพิวเตอร์</label>
 <input id="csv-file" type="file" accept=".csv,text/csv">
 <div id="file-info" class="notice" aria-live="polite">ยังไม่ได้เลือกไฟล์</div>
@@ -60,6 +73,14 @@ const config={
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
 let authorized=false,roster=[];
+const TEMPLATE_CSV='\uFEFFstudentId,firstName,lastName\r\n00000000000-0,ชื่อจริงตัวอย่าง,นามสกุลตัวอย่าง\r\n';
+$('download-template').addEventListener('click',()=>{
+ const blob=new Blob([TEMPLATE_CSV],{type:'text/csv;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='IPD_Student_Whitelist_Template.csv';
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 const err=message=>{$('error').textContent=message;$('error').hidden=false;};
 const clearErr=()=>{$('error').hidden=true;$('error').textContent='';};
 function setStatus(text){$('user-state').textContent=text;}
@@ -91,6 +112,7 @@ function validate(text){
  parsed.forEach((r,i)=>{
   if(r.length!==3)throw new Error(`แถวข้อมูลที่ ${i+2} ต้องมี 3 คอลัมน์`);
   const [studentId,firstName,lastName]=r.map(normalize);
+  if(studentId==='00000000000-0')throw new Error(`พบแถวตัวอย่างที่แถว ${i+2}: กรุณาลบแถวตัวอย่างแล้วกรอกรายชื่อนักศึกษาจริง`);
   if(!/^\d{11}-\d$/.test(studentId))throw new Error(`รหัสนักศึกษาไม่ถูกต้องที่แถว ${i+2}`);
   if(!firstName||!lastName||firstName.length>60||lastName.length>60)throw new Error(`ชื่อหรือนามสกุลไม่ถูกต้องที่แถว ${i+2}`);
   if(seen.has(studentId))throw new Error(`พบรหัสนักศึกษาซ้ำที่แถว ${i+2}`);
