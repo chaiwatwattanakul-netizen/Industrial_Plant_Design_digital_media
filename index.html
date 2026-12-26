@@ -1,15 +1,49 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c43"><title>Industrial Plant Design · ระบบสอบกลางภาคออนไลน์</title><link rel="stylesheet" href="exam-80.css"></head><body>
-<header><div class="inner"><div><h1>INDUSTRIAL PLANT DESIGN</h1><small>มหาวิทยาลัยเทคโนโลยีราชมงคลอีสาน · วิศวกรรมการผลิต</small></div><span>ONLINE EXAMINATION</span></div></header>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c43"><title>Industrial Plant Design · ระบบสอบกลางภาคออนไลน์</title><link rel="stylesheet" href="exam-80.css"><style>
+/* V2.0.2: teacher sign-in from the single public home URL */
+.teacher-entry{background:transparent;border:1px solid rgba(216,244,248,.75);color:#f0ffff;white-space:nowrap;font-size:.91rem;padding:9px 14px}
+.teacher-entry:hover:not(:disabled){background:rgba(255,255,255,.12);filter:none}
+.teacher-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:17px 0}
+.teacher-tool{border:1px solid var(--line);background:#f8fbfc;border-radius:12px;padding:17px}
+.teacher-tool h3{font-size:1.05rem;margin:0 0 5px}
+.teacher-tool p{margin:0 0 12px;font-size:.9rem;color:var(--muted)}
+.teacher-tool a.button{font-size:.91rem}
+.teacher-identity{overflow-wrap:anywhere}
+@media(max-width:600px){.teacher-entry{font-size:.79rem;padding:7px 9px}.teacher-grid{grid-template-columns:1fr}header .inner{gap:8px}}
+</style></head><body>
+<header><div class="inner"><div><h1>INDUSTRIAL PLANT DESIGN</h1><small>มหาวิทยาลัยเทคโนโลยีราชมงคลอีสาน · วิศวกรรมการผลิต</small></div><button type="button" id="teacherEntry" class="teacher-entry" aria-expanded="false" aria-controls="teacherPanel">เข้าสู่ระบบผู้สอน</button></div></header>
 <main class="container"><section class="hero"><div class="eyebrow">RMUTI · PRODUCTION ENGINEERING</div><h2>ระบบสอบกลางภาคออนไลน์</h2><p>รายวิชาการออกแบบโรงงานอุตสาหกรรม (Industrial Plant Design) รหัส 03-407-051-307</p><div class="grid4"><div class="stat"><span>คลังข้อสอบ</span><strong id="bankSize">120 ข้อ</strong></div><div class="stat"><span>จำนวนข้อที่ออกสอบ</span><strong id="questionCount">ตามกำหนด</strong></div><div class="stat"><span>เวลาสอบที่ประกาศ</span><strong id="duration">90 นาที</strong></div><div class="stat"><span>เนื้อหา</span><strong>สัปดาห์ 1–7</strong></div></div></section>
 <section class="panel" style="margin-top:18px"><div class="sectiontop"><h2>สถานะการสอบ</h2><span class="badge warn" id="stateBadge">กำลังตรวจสอบ</span></div><div class="message" id="status">กำลังอ่านข้อมูลกำหนดการจาก Firebase…</div><p id="schedule" class="muted"></p><div class="actions"><button id="enter" disabled>ยังไม่เปิดให้เข้าสอบ</button><button id="refresh" class="secondary">ตรวจสอบสถานะใหม่</button></div></section>
+<section id="teacherPanel" class="panel hidden" aria-label="เครื่องมือผู้สอน" aria-live="polite"><div class="sectiontop"><div><h2 style="margin-bottom:4px">พื้นที่จัดการสอบสำหรับผู้สอน</h2><p id="teacherIdentity" class="muted teacher-identity" style="margin:0">ยืนยันสิทธิ์แล้ว</p></div><button type="button" id="teacherLogout" class="secondary">ออกจากระบบผู้สอน</button></div><div class="teacher-grid">
+<div class="teacher-tool"><h3>ควบคุมการสอบ</h3><p>กำหนดจำนวนข้อ สุ่มข้อสอบ และเปิด–ปิดรับเข้าสอบ</p><a class="button" href="teacher-exam-control.html">Teacher Exam Control</a></div>
+<div class="teacher-tool"><h3>จัดการคลังข้อสอบ</h3><p>นำเข้าและปรับปรุงข้อสอบผ่าน Excel หรือ JSON</p><a class="button" href="teacher-question-bank-import.html">Question Bank Editor</a></div>
+<div class="teacher-tool"><h3>ตรวจคะแนน</h3><p>ดูคะแนน เวลาส่ง และส่งออกรายงานผล</p><a class="button" href="teacher-exam-dashboard-v2.html">Teacher Dashboard</a></div>
+<div class="teacher-tool"><h3>จัดการรายชื่อนักศึกษา</h3><p>ตรวจสอบและจัดการรายชื่อผู้มีสิทธิ์สอบ</p><a class="button secondary" href="teacher-whitelist-import.html">Student Whitelist</a></div>
+</div></section>
+<div id="teacherError" class="message error hidden" role="alert" style="margin:0 0 18px"></div>
 <section class="grid2"><div class="panel"><h2>สำหรับนักศึกษา</h2><p>กดเข้าสอบเมื่อเปิดตามประกาศ จากนั้นกรอกข้อมูลและตรวจสอบสิทธิ์จากรายชื่อผู้เข้าสอบที่ผู้สอนกำหนด</p><p class="muted mini">ระบบจะสุ่มข้อสอบจากคลังและบันทึกชุดคำถามสำหรับผู้เข้าสอบแต่ละคนไว้ เพื่อให้กลับมาทำต่อได้โดยไม่สุ่มใหม่</p></div><div class="panel"><h2>คำชี้แจงการสอบ</h2><ol class="listclean"><li>ตรวจสอบข้อมูลนักศึกษาให้ถูกต้องก่อนเริ่มทำข้อสอบ</li><li>เลือกคำตอบที่ถูกต้องที่สุดหนึ่งตัวเลือกต่อข้อ</li><li>ตรวจสอบข้อที่ยังไม่ได้ตอบก่อนยืนยันส่ง</li><li>หลังยืนยันส่งแล้วไม่สามารถแก้ไขคำตอบได้</li><li>หากระบบขัดข้อง ให้ติดต่อผู้คุมสอบ</li></ol></div></section>
 <section class="panel"><h2>ขอบเขตเนื้อหา</h2><div class="tablewrap"><table><thead><tr><th>สัปดาห์</th><th>หัวข้อ</th></tr></thead><tbody><tr><td>1</td><td>พื้นฐานการออกแบบโรงงาน</td></tr><tr><td>2</td><td>Routing · OPC · P–Q Analysis</td></tr><tr><td>3</td><td>กำลังการผลิตและเครื่องจักร</td></tr><tr><td>4</td><td>การเลือกทำเลและ Factor Rating</td></tr><tr><td>5</td><td>Load-Distance และ Center of Gravity</td></tr><tr><td>6</td><td>ประเภทผังโรงงาน</td></tr><tr><td>7</td><td>การวิเคราะห์ปัญหาผังโรงงาน</td></tr></tbody></table></div></section></main>
 <footer class="footer">Industrial Plant Design · RMUTI · Production Engineering · Online Examination System</footer>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 const config={apiKey:'AIzaSyD1zVk16tNtAQBlJ2chhWjQAE6aYdRp5B8',authDomain:'midterm-ipd.firebaseapp.com',projectId:'midterm-ipd',storageBucket:'midterm-ipd.firebasestorage.app',messagingSenderId:'92001237900',appId:'1:92001237900:web:15774453f5d9c43ff9b4a9'};
-const db=getFirestore(initializeApp(config));const $=id=>document.getElementById(id);
+const app=initializeApp(config),db=getFirestore(app),auth=getAuth(app);const $=id=>document.getElementById(id);
+// Teacher controls stay hidden until a user explicitly selects the teacher entry and their role is confirmed.
+let verifiedTeacherUid=null;
+function hideTeacher(){verifiedTeacherUid=null;$('teacherPanel').classList.add('hidden');$('teacherEntry').textContent='เข้าสู่ระบบผู้สอน';$('teacherEntry').setAttribute('aria-expanded','false')}
+function teacherError(message){$('teacherError').textContent=message;$('teacherError').classList.remove('hidden')}
+async function openTeacher(){const entry=$('teacherEntry');$('teacherError').classList.add('hidden');entry.disabled=true;try{
+  if(verifiedTeacherUid && auth.currentUser?.uid===verifiedTeacherUid){const panel=$('teacherPanel');const willOpen=panel.classList.contains('hidden');panel.classList.toggle('hidden',!willOpen);entry.setAttribute('aria-expanded',String(willOpen));if(willOpen)panel.scrollIntoView({behavior:'smooth',block:'start'});return}
+  let user=auth.currentUser;
+  if(!user || user.isAnonymous)user=(await signInWithPopup(auth,new GoogleAuthProvider())).user;
+  const record=await getDoc(doc(db,'teachers',user.uid));
+  if(!record.exists() || record.data().role!=='teacher'){await signOut(auth);hideTeacher();teacherError('บัญชี Google นี้ไม่มีสิทธิ์ผู้สอน กรุณากดเข้าสู่ระบบผู้สอนอีกครั้งเพื่อเลือกบัญชีที่ได้รับอนุญาต');return}
+  verifiedTeacherUid=user.uid;$('teacherIdentity').textContent='ยืนยันผู้สอนแล้ว: '+(user.email||'บัญชีที่ได้รับอนุญาต');$('teacherPanel').classList.remove('hidden');entry.textContent='เมนูผู้สอน';entry.setAttribute('aria-expanded','true');$('teacherPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}catch(e){hideTeacher();if(e?.code!=='auth/popup-closed-by-user')teacherError('เข้าสู่ระบบผู้สอนไม่สำเร็จ: '+(e?.message||String(e)))}finally{entry.disabled=false}}
+$('teacherEntry').addEventListener('click',openTeacher);
+$('teacherLogout').addEventListener('click',async()=>{try{await signOut(auth);hideTeacher();$('teacherError').classList.add('hidden')}catch(e){teacherError('ออกจากระบบไม่สำเร็จ: '+e.message)}});
+onAuthStateChanged(auth,user=>{if(verifiedTeacherUid&&user?.uid!==verifiedTeacherUid)hideTeacher()});
 const fmt=t=>t?.toDate?new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(t.toDate()):'ยังไม่กำหนด';
 async function check(){const btn=$('enter');btn.disabled=true;btn.textContent='ยังไม่เปิดให้เข้าสอบ';try{const s=await getDoc(doc(db,'v2ExamStatus','current'));if(!s.exists())throw new Error('ยังไม่มีการตั้งค่าระบบ V2.0');const x=s.data();$('bankSize').textContent=(x.bankSize||120)+' ข้อ';$('questionCount').textContent=(x.selectedCount||'—')+' ข้อ';$('duration').textContent=(x.durationMinutes||90)+' นาที';$('schedule').textContent='กำหนดเวลา: '+fmt(x.scheduledStartAt)+' ถึง '+fmt(x.scheduledEndAt);const ready=x.status==='open'&&x.ready===true&&x.assignmentCount>0;btn.disabled=!ready;btn.textContent=ready?'เข้าสู่ระบบสอบกลางภาค':'ยังไม่เปิดให้เข้าสอบ';$('status').textContent=x.notice|| (ready?'เปิดให้เข้าสอบตามกำหนด':'ระบบกำลังเตรียมการสอบ');$('stateBadge').textContent=ready?'เปิดสอบ':'ยังไม่เปิดสอบ';$('stateBadge').className='badge '+(ready?'success':'warn');}catch(e){$('status').textContent='ระบบยังไม่พร้อม: '+e.message;$('stateBadge').textContent='ตรวจสอบไม่ได้';$('stateBadge').className='badge error';$('schedule').textContent='';}}
 $('refresh').onclick=check;$('enter').onclick=()=>{if(!$('enter').disabled)location.href='midterm-exam-80.html'};check();
